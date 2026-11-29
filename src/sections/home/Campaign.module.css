@@ -1,0 +1,19 @@
+/* Light studio campaign: ink type on the bright left of the photograph. */
+.section { position: relative; height: clamp(560px, 90vh, 880px); overflow: hidden; color: var(--color-ink); background: #f3f2ef; }
+.media { position: absolute; inset: -10% 0; }
+.media > div { height: 100%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(246 243 237 / 0.92) 0%, rgb(246 243 237 / 0.55) 32%, rgb(246 243 237 / 0) 55%); pointer-events: none; }
+.content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-block: var(--space-10); max-width: var(--container-max); }
+.kicker { color: var(--text-tertiary); display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
+.kicker::before { content: ''; width: 40px; height: 1px; background: var(--color-brass); }
+.title { font-family: var(--font-display); font-size: clamp(3.2rem, 1.8rem + 6vw, 8.5rem); line-height: 0.95; letter-spacing: -0.02em; font-style: italic; max-width: 7ch; }
+.row { display: grid; gap: var(--space-6); justify-items: start; margin-top: var(--space-6); max-width: 26rem; }
+.body { color: var(--text-secondary); }
+.counter { position: absolute; bottom: var(--space-7); right: var(--gutter); z-index: 2; font-size: var(--fs-caption); letter-spacing: 0.12em; color: var(--text-tertiary); }
+@media (max-width: 767px) {
+  .section { height: auto; }
+  .media { position: relative; inset: auto; height: 420px; }
+  .shade { display: none; }
+  .content { height: auto; padding-block: var(--space-8) var(--space-9); }
+  .counter { display: none; }
+}

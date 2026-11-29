@@ -1,0 +1,186 @@
+/* ==========================================================================
+   BUNON design tokens — the single source of truth for visual values.
+   Components must reference these variables, never raw values.
+   ========================================================================== */
+:root {
+  /* ---- Colour: brand palette ---- */
+  --color-forest: #183b32;        /* Primary brand colour (re-mapped to brass inside brand surfaces) */
+  --color-forest-fixed: #183b32;  /* Never re-mapped — for badges and fills on imagery */
+  --color-forest-deep: #112b24;   /* Pressed / deep surfaces (derived) */
+  --color-forest-soft: #2a5246;   /* Hover on forest (derived) */
+  --color-ivory: #f6f3ed;         /* Primary canvas */
+  --color-ink: #171a18;           /* Primary text */
+  --color-stone: #e7e0d6;         /* Secondary neutral, surfaces, rules */
+  --color-brass: #b59a70;         /* Premium accent — use sparingly */
+  --color-white: #ffffff;
+
+  /* ---- Colour: derived neutrals (tints of Ink on Ivory) ---- */
+  --color-ink-80: #3d413e;        /* Secondary text  (AA on ivory) */
+  --color-ink-60: #5f635f;        /* Tertiary text   (AA on ivory, 5.6:1) */
+  --color-ink-30: #b4b3ad;        /* Disabled */
+  --color-stone-deep: #d8cfc2;    /* Rules on stone, image fallback */
+  --color-ivory-dim: #efebe3;     /* Subtle hover on ivory */
+  --color-error: #9b2c22;
+  --color-success: #1f5a46;
+
+  /* ---- Semantic colour roles ---- */
+  --surface-canvas: var(--color-ivory);
+  --surface-raised: var(--color-white);
+  --surface-muted: var(--color-stone);
+  --surface-brand: var(--color-forest);
+  --surface-inverse: var(--color-ink);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-80);
+  --text-tertiary: var(--color-ink-60);
+  --text-on-brand: var(--color-ivory);
+  --text-on-brand-muted: rgb(246 243 237 / 0.72);
+  --border-subtle: rgb(23 26 24 / 0.1);
+  --border-default: rgb(23 26 24 / 0.18);
+  --border-strong: var(--color-ink);
+  --border-on-brand: rgb(246 243 237 / 0.18);
+  --accent: var(--color-brass);
+  --focus-ring: var(--color-forest);
+  --overlay-scrim: rgb(17 20 18 / 0.42);
+
+  /* ---- Typography: families ---- */
+  --font-sans: 'Manrope Variable', 'Manrope', 'BUNON Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond', 'Cormorant', 'BUNON Bengali', Georgia, 'Times New Roman', serif;
+
+  /* ---- Typography: fluid scale (360px → 1440px) ---- */
+  --fs-display-xl: clamp(3.25rem, 1.9rem + 4.6vw, 6.5rem);   /* Hero campaign */
+  --fs-display-l: clamp(2.5rem, 1.6rem + 3.4vw, 5rem);        /* Section statements */
+  --fs-display-m: clamp(2.05rem, 1.55rem + 2vw, 3.4rem);      /* Section titles */
+  --fs-display-s: clamp(1.6rem, 1.35rem + 1vw, 2.2rem);       /* Card/collection titles */
+  --fs-heading: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);      /* UI headings (Manrope) */
+  --fs-body-l: clamp(1.02rem, 0.98rem + 0.2vw, 1.125rem);
+  --fs-body: 1rem;
+  --fs-body-s: 0.9375rem;
+  --fs-small: 0.8125rem;
+  --fs-caption: 0.75rem;
+  --fs-label: 0.6875rem;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 0.98;
+  --lh-display: 1.04;
+  --lh-snug: 1.25;
+  --lh-body: 1.6;
+
+  --ls-display: -0.018em;
+  --ls-tight: -0.01em;
+  --ls-normal: 0;
+  --ls-label: 0.16em;
+  --ls-wordmark: 0.34em;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24 */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 2.5rem;   /* 40 */
+  --space-8: 3rem;     /* 48 */
+  --space-9: 4rem;     /* 64 */
+  --space-10: 5rem;    /* 80 */
+  --space-11: 6.5rem;  /* 104 */
+  --space-12: 8rem;    /* 128 */
+  --section-y: clamp(4.5rem, 2.8rem + 6vw, 9rem);
+  --section-y-tight: clamp(3rem, 2rem + 4vw, 6rem);
+
+  /* ---- Layout ---- */
+  --container-max: 1440px;
+  --container-text: 640px;
+  --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3.5rem);   /* page side padding */
+  --grid-gap: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
+  --grid-gap-products: clamp(0.75rem, 0.4rem + 1.2vw, 1.5rem);
+  --grid-columns: 12;
+  --header-height: 76px;
+  --announcement-height: 36px;
+  --bottom-nav-height: 0px;
+  --mobile-nav-offset: 0px;
+  --mobile-safe-pad: 0px;
+  --mobile-product-bar-offset: 0px;
+  --mobile-bottom-clearance: calc(var(--mobile-nav-offset) + var(--mobile-product-bar-offset));
+  --mobile-topbar-stuck: 0px;
+
+  /* ---- Product imagery ---- */
+  --ratio-product: 3 / 4;      /* All product cards */
+  --ratio-portrait: 4 / 5;
+  --ratio-editorial: 2 / 3;
+  --ratio-landscape: 16 / 9;
+
+  /* ---- Radii (fashion = mostly square) ---- */
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows (used rarely: overlays & drawers only) ---- */
+  --shadow-none: none;
+  --shadow-soft: 0 1px 2px rgb(23 26 24 / 0.04), 0 8px 24px -12px rgb(23 26 24 / 0.12);
+  --shadow-overlay: 0 24px 64px -24px rgb(23 26 24 / 0.28);
+
+  /* ---- Controls ---- */
+  --control-height: 52px;
+  --control-height-s: 42px;
+  --control-pad-x: 1.75rem;
+  --input-height: 52px;
+  --tap-min: 44px;
+  --border-width: 1px;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);        /* default "silk" ease */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-instant: 120ms;
+  --dur-fast: 220ms;
+  --dur-base: 420ms;
+  --dur-slow: 800ms;
+  --dur-reveal: 1100ms;
+
+  /* ---- Layers ---- */
+  --z-base: 1;
+  --z-header: 50;
+  --z-menu: 60;
+  --z-drawer: 80;
+  --z-overlay: 90;
+  --z-toast: 100;
+}
+
+/* Breakpoints (reference — CSS custom properties cannot be used in media queries):
+   --bp-sm: 480px  small mobile → mobile
+   --bp-md: 768px  tablet
+   --bp-lg: 1024px small laptop
+   --bp-xl: 1280px laptop
+   --bp-2xl: 1440px desktop                                                      */
+
+@media (max-width: 1023px) {
+  :root { --header-height: 64px; --announcement-height: 34px; }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: calc(56px + env(safe-area-inset-top));
+    --announcement-height: 0px;
+    --bottom-nav-height: 60px;
+    --mobile-nav-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+    --mobile-topbar-stuck: var(--header-height);
+  }
+  :root[data-bottom-nav='hidden'] {
+    --mobile-nav-offset: 0px;
+    --mobile-safe-pad: env(safe-area-inset-bottom);
+  }
+  :root[data-bottom-nav='none'] {
+    --mobile-nav-offset: 0px;
+    --mobile-safe-pad: 0px;
+  }
+  :root[data-topbar='hidden'] {
+    --mobile-topbar-stuck: 0px;
+  }
+}

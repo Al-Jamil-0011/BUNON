@@ -1,0 +1,66 @@
+/* Layout primitives: container, 12-col grid, section rhythm. */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.container--bleed { max-width: none; }
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+}
+.section { padding-block: var(--section-y); }
+.section--tight { padding-block: var(--section-y-tight); }
+.surface-brand { background: var(--surface-brand); color: var(--text-on-brand); }
+.surface-muted { background: var(--surface-muted); }
+.surface-white { background: var(--surface-raised); }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: var(--space-4); top: -100px;
+  z-index: var(--z-toast);
+  background: var(--color-forest); color: var(--color-ivory);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-small); font-weight: var(--fw-semibold);
+}
+.skip-link:focus { top: var(--space-4); }
+
+/* Underlined text link with animated rule */
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+}
+.link-underline::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1px; background: currentColor;
+  transform-origin: right; transition: transform var(--dur-base) var(--ease-out);
+}
+.link-underline:hover::after { transform: scaleX(0); transform-origin: right; animation: rule-in var(--dur-base) var(--ease-out) 120ms forwards; }
+@keyframes rule-in { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+.link-underline svg { transition: transform var(--dur-base) var(--ease-out); }
+.link-underline:hover svg { transform: translateX(3px); }
+
+/* Brand surface — re-map text roles so shared components (cards, prices) read correctly on forest. */
+[data-surface='brand'] {
+  --text-primary: var(--color-ivory);
+  --text-secondary: var(--text-on-brand-muted);
+  --text-tertiary: rgb(246 243 237 / 0.62);
+  --border-default: var(--border-on-brand);
+  --border-subtle: rgb(246 243 237 / 0.12);
+  --color-forest: var(--color-brass);  /* accents (sale price, active states) switch to brass on forest */
+}

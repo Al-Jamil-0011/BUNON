@@ -1,0 +1,32 @@
+.field { display: grid; gap: var(--space-2); min-width: 0; }
+.label { font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+.req { color: var(--color-error); margin-left: 2px; }
+.optional { color: var(--text-tertiary); font-weight: var(--fw-regular); margin-left: 4px; }
+.control {
+  width: 100%;
+  min-height: var(--input-height);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-none);
+  background: var(--color-white);
+  font-size: 16px; /* prevents iOS zoom */
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  appearance: none;
+}
+textarea.control { padding: var(--space-3) var(--space-4); min-height: 104px; resize: vertical; line-height: 1.5; }
+select.control { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23171A18' stroke-width='1.5'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+.control:hover { border-color: var(--color-ink-60); }
+.control:focus { outline: none; border-color: var(--color-forest); box-shadow: 0 0 0 1px var(--color-forest); }
+.invalid .control { border-color: var(--color-error); }
+.invalid .control:focus { box-shadow: 0 0 0 1px var(--color-error); }
+.hint { font-size: var(--fs-caption); color: var(--text-tertiary); }
+.error { font-size: var(--fs-caption); color: var(--color-error); }
+
+.check { display: flex; align-items: center; gap: var(--space-3); min-height: 36px; cursor: pointer; font-size: var(--fs-small); }
+.check input { appearance: none; width: 18px; height: 18px; flex: none; border: 1px solid var(--border-default); background: var(--color-white); display: grid; place-items: center; cursor: pointer; transition: background-color var(--dur-fast), border-color var(--dur-fast); }
+.check input:checked { background: var(--color-forest); border-color: var(--color-forest); }
+.check input:checked::after { content: ''; width: 9px; height: 5px; border-left: 1.5px solid var(--color-ivory); border-bottom: 1.5px solid var(--color-ivory); transform: translateY(-1px) rotate(-45deg); }
+.check input[type='radio'] { border-radius: 50%; }
+.check input[type='radio']:checked::after { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--color-ivory); transform: none; }
+.check input:focus-visible { outline: 1.5px solid var(--focus-ring); outline-offset: 2px; }
+.checkCount { margin-left: auto; color: var(--text-tertiary); font-size: var(--fs-caption); }

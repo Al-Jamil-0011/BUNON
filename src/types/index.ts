@@ -1,0 +1,77 @@
+export type ImageAsset = {
+  /** Public URL (local file under /public or a CDN URL). */
+  src: string
+  /** Optional responsive candidates, e.g. "a.jpg 800w, b.jpg 1600w". */
+  srcSet?: string
+  alt: string
+  /** CSS object-position — keeps the subject in frame when cropped. */
+  position?: string
+  width?: number
+  height?: number
+  credit?: { name: string; url: string; source: string }
+}
+
+export type ColorOption = {
+  id: string
+  name: string
+  hex: string
+}
+
+export type Size = 'S' | 'M' | 'L' | 'XL' | 'XXL'
+
+export type Fabric = 'Cotton' | 'Linen Blend' | 'Jacquard' | 'Silk Blend' | 'Khadi'
+
+export type ProductBadge = 'New Arrival' | 'Signature' | 'Limited' | 'Festive Edit'
+
+export type Product = {
+  id: string
+  slug: string
+  sku: string
+  name: string
+  category: string
+  categorySlug: string
+  collectionSlugs: string[]
+  /** Selling price in BDT. */
+  price: number
+  /** Original price in BDT — only set when a genuine markdown exists. */
+  compareAtPrice?: number
+  colors: ColorOption[]
+  sizes: Size[]
+  /** Sizes currently out of stock (demo inventory). */
+  unavailableSizes?: Size[]
+  fabric: Fabric
+  fit: string
+  badge?: ProductBadge
+  isNew?: boolean
+  inStock: boolean
+  images: ImageAsset[]
+  shortDescription: string
+  description: string
+  care: string[]
+  /** ISO date — used for "newest" sorting. */
+  addedAt: string
+}
+
+export type Collection = {
+  slug: string
+  name: string
+  kicker: string
+  description: string
+  image: ImageAsset
+}
+
+export type CartLine = {
+  key: string
+  productId: string
+  color: string
+  size: Size
+  quantity: number
+}
+
+export type NavLink = { label: string; href: string }
+export type NavGroup = { title: string; links: NavLink[] }
+export type NavItem = {
+  label: string
+  href: string
+  mega?: { groups: NavGroup[]; feature?: { title: string; caption: string; href: string; imageKey: string } }
+}

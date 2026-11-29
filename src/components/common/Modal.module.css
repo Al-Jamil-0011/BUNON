@@ -1,0 +1,8 @@
+.scrim { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--overlay-scrim); display: grid; place-items: center; padding: var(--space-4); }
+.dialog { position: relative; width: min(720px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--color-ivory); padding: var(--space-8); box-shadow: var(--shadow-overlay); outline: none; }
+.close { position: absolute; top: var(--space-3); right: var(--space-3); }
+.title { font-family: var(--font-display); font-size: var(--fs-display-s); line-height: 1.1; margin-bottom: var(--space-5); padding-right: var(--space-8); }
+@media (max-width: 599px) {
+  .scrim { place-items: end stretch; padding: 0; }
+  .dialog { width: 100%; padding: var(--space-6) var(--space-5); max-height: 88dvh; }
+}

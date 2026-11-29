@@ -1,0 +1,31 @@
+/* Reusable typography roles. Display = Cormorant Garamond (editorial only); everything else = Manrope. */
+.t-display-xl, .t-display-l, .t-display-m, .t-display-s {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-display);
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+.t-display-xl { font-size: var(--fs-display-xl); line-height: var(--lh-tight); }
+.t-display-l { font-size: var(--fs-display-l); line-height: var(--lh-display); }
+.t-display-m { font-size: var(--fs-display-m); line-height: 1.08; }
+.t-display-s { font-size: var(--fs-display-s); line-height: 1.12; }
+.t-display-xl em, .t-display-l em, .t-display-m em, .t-display-s em { font-style: italic; }
+
+.t-heading { font-size: var(--fs-heading); font-weight: var(--fw-medium); line-height: var(--lh-snug); letter-spacing: var(--ls-tight); }
+.t-body-l { font-size: var(--fs-body-l); line-height: 1.65; }
+.t-body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.t-body-s { font-size: var(--fs-body-s); line-height: 1.55; }
+.t-small { font-size: var(--fs-small); line-height: 1.5; }
+.t-caption { font-size: var(--fs-caption); line-height: 1.45; }
+.t-label {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.t-muted { color: var(--text-secondary); }
+.t-subtle { color: var(--text-tertiary); }
+.t-measure { max-width: 34rem; }
+.t-pretty { text-wrap: pretty; }

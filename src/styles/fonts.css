@@ -1,0 +1,10 @@
+/* Bengali script support (brand name "বুনন" and the Taka sign ৳).
+   Only the Bengali subset is registered, so the file downloads only when Bengali glyphs render. */
+@font-face {
+  font-family: 'BUNON Bengali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}

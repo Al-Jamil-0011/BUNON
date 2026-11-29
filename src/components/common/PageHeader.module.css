@@ -1,0 +1,12 @@
+.header { padding-top: calc(var(--space-9)); padding-bottom: var(--space-8); }
+.crumbs { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--fs-caption); color: var(--text-tertiary); margin-bottom: var(--space-6); }
+.crumbs a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.crumbs li { display: flex; gap: var(--space-2); align-items: center; }
+.crumbs li + li::before { content: '/'; opacity: 0.6; }
+.row { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-6); flex-wrap: wrap; }
+.kicker { display: block; color: var(--text-tertiary); margin-bottom: var(--space-4); }
+.intro { margin-top: var(--space-4); max-width: 36rem; color: var(--text-secondary); }
+.center { text-align: center; }
+.center .row { justify-content: center; }
+.center .crumbs { justify-content: center; }
+.center .intro { margin-inline: auto; }

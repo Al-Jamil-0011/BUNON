@@ -1,0 +1,15 @@
+.bar {
+  position: relative;
+  height: var(--announcement-height);
+  background: var(--color-forest);
+  color: var(--color-ivory);
+  overflow: hidden;
+  font-size: var(--fs-caption);
+  letter-spacing: 0.06em;
+}
+.inner { height: 100%; display: grid; place-items: center; }
+.msg { grid-area: 1 / 1; white-space: nowrap; }
+.msg::before, .msg::after { content: '—'; color: var(--color-brass); margin: 0 0.8em; opacity: 0.9; }
+@media (max-width: 767px) {
+  .bar { display: none; }
+}

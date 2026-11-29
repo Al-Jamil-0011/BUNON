@@ -1,0 +1,114 @@
+.wrap {
+  padding-bottom: var(--section-y);
+  display: grid;
+  gap: var(--space-8);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--grid-gap);
+}
+
+.tile,
+.tileBtn {
+  background: var(--color-white);
+  padding: var(--space-7);
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  align-content: start;
+  border: 1px solid transparent;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.tile:hover,
+.tileBtn:hover {
+  border-color: var(--border-default);
+}
+
+.prefs {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 680px;
+}
+
+.prefList {
+  background: var(--color-white);
+  border: 1px solid var(--border-subtle);
+}
+
+.prefRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.prefRow:last-child {
+  border-bottom: 0;
+}
+
+.prefMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.prefMeta svg {
+  flex: none;
+  color: var(--color-forest);
+}
+
+.prefMeta strong {
+  display: block;
+  font-size: var(--fs-body-s);
+  font-weight: var(--fw-semibold);
+}
+
+.prefMeta span {
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
+.statusPill {
+  flex: none;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  padding: 4px 10px;
+  background: var(--color-stone);
+  color: var(--color-ink);
+}
+
+.switch {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-stone-deep);
+  display: flex;
+  align-items: center;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.switch[data-on='true'] {
+  background: var(--color-forest);
+}
+
+.knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-ivory);
+  transform: translateX(0);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.switch[data-on='true'] .knob {
+  transform: translateX(18px);
+}

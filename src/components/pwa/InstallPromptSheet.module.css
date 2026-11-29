@@ -1,0 +1,81 @@
+.content {
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.iconTile {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--color-forest-fixed);
+  color: var(--color-ivory);
+}
+
+.title {
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.14em;
+}
+
+.tagline {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+.desc {
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-white);
+  border: 1px solid var(--border-subtle);
+}
+
+.stepIcon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--color-forest);
+  background: var(--color-ivory);
+}
+
+.step strong {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+}
+
+.step span {
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}

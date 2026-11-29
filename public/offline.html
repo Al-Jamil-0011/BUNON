@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#183B32" />
+    <title>Offline — BUNON</title>
+    <style>
+      :root {
+        --forest: #183b32;
+        --ivory: #f6f3ed;
+        --ink: #171a18;
+        --ink-80: #3d413e;
+        --stone: #e7e0d6;
+        --brass: #b59a70;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        min-height: 100dvh;
+        background: var(--ivory);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        display: grid;
+        place-items: center;
+        padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+        text-align: center;
+      }
+      main {
+        max-width: 26rem;
+        display: grid;
+        justify-items: center;
+        gap: 18px;
+      }
+      .mark { color: var(--forest); }
+      .kicker {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--brass);
+      }
+      h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 400;
+        font-size: 2rem;
+        line-height: 1.1;
+      }
+      p {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: var(--ink-80);
+      }
+      .rule {
+        width: 40px;
+        height: 1px;
+        background: var(--stone);
+      }
+      button {
+        margin-top: 6px;
+        min-height: 48px;
+        padding: 0 28px;
+        border: 1px solid var(--forest);
+        background: var(--forest);
+        color: var(--ivory);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg class="mark" width="42" height="42" viewBox="0 0 28 28" aria-hidden="true">
+        <g transform="rotate(45 14 14)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M4 10.5 H8" /><path d="M12 10.5 H24" />
+          <path d="M4 17.5 H15" /><path d="M19 17.5 H24" />
+          <path d="M10 4 V15" /><path d="M10 19 V24" />
+          <path d="M17 4 V8.5" /><path d="M17 12.5 V24" />
+        </g>
+      </svg>
+      <span class="kicker">Offline</span>
+      <h1>You are currently offline</h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p>Your connection appears to be interrupted. Previously visited pages, your bag, and your saved wishlist remain stored on this device.</p>
+      <button type="button" onclick="window.location.reload()">Try again</button>
+    </main>
+  </body>
+</html>
