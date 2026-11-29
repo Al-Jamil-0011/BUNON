@@ -24,7 +24,7 @@
 .sortSheetActive { color: var(--color-forest); font-weight: var(--fw-semibold); }
 
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-9); align-items: start; }
-.sidebar { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; padding-right: var(--space-2); scrollbar-width: thin; }
+.sidebar { position: sticky; top: 90px; max-height: calc(100dvh - 110px); overflow-y: auto; padding-right: var(--space-2); scrollbar-width: thin; }
 .sideHead { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: var(--space-3); border-bottom: 1px solid var(--border-subtle); }
 .clear { font-size: var(--fs-caption); color: var(--text-tertiary); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 .clear:hover { color: var(--text-primary); }

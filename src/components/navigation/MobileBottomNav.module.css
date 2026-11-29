@@ -9,19 +9,19 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: var(--z-header);
+    z-index: 50;
+    transform: none;
     background: rgb(246 243 237 / 0.96);
     backdrop-filter: saturate(1.2) blur(12px);
     -webkit-backdrop-filter: saturate(1.2) blur(12px);
     border-top: 1px solid var(--color-stone);
     padding-bottom: env(safe-area-inset-bottom);
-    will-change: transform;
   }
 
   .list {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    height: var(--bottom-nav-height);
+    height: calc(var(--bottom-nav-height) - 1px);
   }
 
   .item {

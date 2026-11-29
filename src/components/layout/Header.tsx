@@ -97,9 +97,10 @@ export function Header() {
               <IconButton label={m.header.goBack} onClick={handleMobileBack}>
                 <ChevronLeft aria-hidden />
               </IconButton>
-            ) : (
-              <span className={s.leftSpacer} aria-hidden />
-            )}
+            ) : null}
+            <IconButton label={m.header.openMenu} onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen}>
+              <Menu aria-hidden />
+            </IconButton>
           </div>
 
           <nav className={s.nav} aria-label={m.header.primaryNavLabel}>

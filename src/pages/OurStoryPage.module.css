@@ -1,4 +1,4 @@
-.hero { position: relative; height: clamp(520px, 86vh, 860px); margin-top: calc(var(--header-height) * -1); overflow: hidden; color: var(--color-ivory); background: var(--color-forest-fixed); }
+.hero { position: relative; height: clamp(520px, 86dvh, 860px); margin-top: calc(var(--header-height) * -1); overflow: hidden; color: var(--color-ivory); background: var(--color-forest-fixed); }
 .heroMedia { position: absolute; inset: -8% 0; }
 .heroShade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(12 20 17 / 0.7), rgb(12 20 17 / 0.1) 60%), linear-gradient(180deg, rgb(12 20 17 / 0.35), transparent 30%); }
 .heroContent { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: var(--space-10); gap: var(--space-6); }

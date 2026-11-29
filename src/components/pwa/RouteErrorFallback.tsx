@@ -12,7 +12,7 @@ export function RouteErrorFallback() {
     <section
       className="container"
       style={{
-        minHeight: '64vh',
+        minHeight: '64dvh',
         display: 'grid',
         placeItems: 'center',
         textAlign: 'center',

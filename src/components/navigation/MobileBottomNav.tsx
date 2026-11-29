@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Heart, Home, Search, Store, User } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 import { useStore } from '../../context/StoreContext'
@@ -19,35 +20,12 @@ function isTextControl(el: Element | null): boolean {
 }
 
 export function MobileBottomNav() {
-  const { wishlist, hasOpenOverlay } = useStore()
+  const { wishlist } = useStore()
   const { lang, m } = useLanguage()
   const { pathname } = useLocation()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const reduce = useReducedMotion()
-  const { scrollY } = useScroll()
-
-  const [scrollHidden, setScrollHidden] = useState(false)
   const [keyboardOpen, setKeyboardOpen] = useState(false)
-  const [prevPath, setPrevPath] = useState(pathname)
-
-  if (prevPath !== pathname) {
-    setPrevPath(pathname)
-    setScrollHidden(false)
-  }
-
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    if (!isMobile) return
-    const prev = scrollY.getPrevious() ?? 0
-    if (y < 72) {
-      if (scrollHidden) setScrollHidden(false)
-      return
-    }
-    if (y > prev + 8 && y > 160) {
-      if (!scrollHidden) setScrollHidden(true)
-    } else if (y < prev - 6) {
-      if (scrollHidden) setScrollHidden(false)
-    }
-  })
 
   useEffect(() => {
     if (!isMobile) return
@@ -79,23 +57,21 @@ export function MobileBottomNav() {
 
   const effectiveKeyboardOpen = isMobile && keyboardOpen
   const isCheckout = pathname.startsWith('/checkout')
-  const visible = isMobile && !isCheckout && !hasOpenOverlay && !effectiveKeyboardOpen && !scrollHidden
+  const shown = isMobile && !isCheckout && !effectiveKeyboardOpen
 
   useEffect(() => {
     const root = document.documentElement
-    if (!isMobile || isCheckout || effectiveKeyboardOpen) {
+    if (!shown) {
       root.dataset.bottomNav = 'none'
-    } else if (!visible) {
-      root.dataset.bottomNav = 'hidden'
     } else {
       delete root.dataset.bottomNav
     }
     return () => {
       delete root.dataset.bottomNav
     }
-  }, [isMobile, isCheckout, effectiveKeyboardOpen, visible])
+  }, [shown])
 
-  if (!isMobile || isCheckout) return null
+  if (!shown || typeof document === 'undefined') return null
 
   const tabs = [
     { id: 'home', label: m.bottomNav.home, to: '/', icon: Home, active: pathname === '/' },
@@ -111,16 +87,8 @@ export function MobileBottomNav() {
     { id: 'account', label: m.bottomNav.account, to: '/account', icon: User, active: pathname === '/account' },
   ]
 
-  return (
-    <motion.nav
-      aria-label={m.header.mobileNavLabel}
-      data-ui-chrome="true"
-      className={s.bar}
-      initial={false}
-      animate={{ y: visible ? 0 : '105%' }}
-      transition={{ duration: reduce ? 0.01 : 0.26, ease: ease.silk }}
-      aria-hidden={!visible}
-    >
+  return createPortal(
+    <nav aria-label={m.header.mobileNavLabel} data-ui-chrome="true" className={s.bar}>
       <ul className={s.list}>
         {tabs.map((tab) => {
           const Icon = tab.icon
@@ -130,7 +98,6 @@ export function MobileBottomNav() {
                 to={tab.to}
                 className={cx(s.tab, tab.active && s.active)}
                 aria-current={tab.active ? 'page' : undefined}
-                tabIndex={visible ? 0 : -1}
                 onClick={(e) => {
                   if (pathname === tab.to) {
                     e.preventDefault()
@@ -160,6 +127,7 @@ export function MobileBottomNav() {
           )
         })}
       </ul>
-    </motion.nav>
+    </nav>,
+    document.body,
   )
 }

@@ -7,7 +7,7 @@ export function NotFoundPage() {
   const { m } = useLanguage()
   usePageTitle(m.notFound.pageTitle)
   return (
-    <section className="container" style={{ minHeight: '64vh', display: 'grid', placeItems: 'center', textAlign: 'center', paddingBlock: 'var(--section-y)' }}>
+    <section className="container" style={{ minHeight: '64dvh', display: 'grid', placeItems: 'center', textAlign: 'center', paddingBlock: 'var(--section-y)' }}>
       <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--space-5)', maxWidth: '34rem' }}>
         <WovenMark animate />
         <p className="t-label t-subtle">404</p>

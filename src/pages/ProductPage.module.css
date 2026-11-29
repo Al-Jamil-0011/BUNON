@@ -97,6 +97,6 @@
     padding-bottom: calc(var(--space-3) + var(--mobile-safe-pad, 0px));
   }
   .page {
-    padding-bottom: calc(88px + var(--bottom-nav-height) + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + var(--mobile-nav-offset));
   }
 }

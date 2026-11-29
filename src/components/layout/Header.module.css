@@ -91,8 +91,7 @@
 .langFull { display: inline; }
 .langShort { display: none; }
 .tabletLeft { display: none; align-items: center; gap: 2px; margin-left: -10px; }
-.mobileAppLeft { display: none; align-items: center; margin-left: -10px; }
-.leftSpacer { width: 48px; height: 48px; }
+.mobileAppLeft { display: none; align-items: center; gap: 0; margin-left: -8px; }
 
 /* ---- Mega menu ---- */
 .mega {
@@ -136,7 +135,7 @@
   .logoDesktop { display: none; }
   .mobileCenter { display: flex; }
   .row { grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr); gap: var(--space-1); }
-  .mobileTitle { max-width: 44vw; }
+  .mobileTitle { max-width: 38vw; }
   .langBtn { min-width: 44px; padding: 0; }
   .langPill { height: 28px; padding: 0 7px; gap: 4px; font-size: 0.6875rem; }
   .langFull { display: none; }

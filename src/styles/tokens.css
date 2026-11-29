@@ -172,10 +172,6 @@
     --mobile-nav-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
     --mobile-topbar-stuck: var(--header-height);
   }
-  :root[data-bottom-nav='hidden'] {
-    --mobile-nav-offset: 0px;
-    --mobile-safe-pad: env(safe-area-inset-bottom);
-  }
   :root[data-bottom-nav='none'] {
     --mobile-nav-offset: 0px;
     --mobile-safe-pad: 0px;
