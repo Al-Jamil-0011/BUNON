@@ -10,7 +10,6 @@ import { useEscape } from '../../hooks/useEscape'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { getPrimaryNav } from '../../i18n/catalog'
 import { BrandLogo } from '../brand/BrandLogo'
-import { BrandMark } from '../brand/BrandMark'
 import { IconButton, IconLink } from '../common/IconButton'
 import { Img } from '../common/Img'
 import { MobileNav } from '../navigation/MobileNav'
@@ -136,7 +135,7 @@ export function Header() {
           <div className={s.mobileCenter}>
             {mobileTitle === null ? (
               <Link to="/" className={cx(s.logo, s.mobileLogoLink)} aria-label="BUNON — home">
-                <BrandMark variant={overlay ? 'white' : 'default'} size="sm" priority decorative />
+                <BrandLogo variant={overlay ? 'white' : 'default'} height={48} className={s.mobileLogoAsset} priority decorative />
               </Link>
             ) : (
               <span className={s.mobileTitle}>{mobileTitle}</span>
