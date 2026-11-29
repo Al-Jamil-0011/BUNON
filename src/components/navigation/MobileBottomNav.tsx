@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
 import { Heart, Home, Search, Store, User } from 'lucide-react'
+import { useLanguage } from '../../context/LanguageContext'
 import { useStore } from '../../context/StoreContext'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { ease } from '../../theme/motion'
-import { cx } from '../../utils/format'
+import { cx, formatNumber } from '../../utils/format'
 import s from './MobileBottomNav.module.css'
 
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'tel', 'url', 'password', 'number', ''])
@@ -19,6 +20,7 @@ function isTextControl(el: Element | null): boolean {
 
 export function MobileBottomNav() {
   const { wishlist, hasOpenOverlay } = useStore()
+  const { lang, m } = useLanguage()
   const { pathname } = useLocation()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const reduce = useReducedMotion()
@@ -96,22 +98,22 @@ export function MobileBottomNav() {
   if (!isMobile || isCheckout) return null
 
   const tabs = [
-    { id: 'home', label: 'Home', to: '/', icon: Home, active: pathname === '/' },
+    { id: 'home', label: m.bottomNav.home, to: '/', icon: Home, active: pathname === '/' },
     {
       id: 'shop',
-      label: 'Shop',
+      label: m.bottomNav.shop,
       to: '/shop',
       icon: Store,
       active: pathname.startsWith('/shop') || pathname.startsWith('/collections') || pathname.startsWith('/product/'),
     },
-    { id: 'search', label: 'Search', to: '/search', icon: Search, active: pathname === '/search' },
-    { id: 'wishlist', label: 'Wishlist', to: '/wishlist', icon: Heart, active: pathname === '/wishlist', badge: wishlist.length },
-    { id: 'account', label: 'Account', to: '/account', icon: User, active: pathname === '/account' },
+    { id: 'search', label: m.bottomNav.search, to: '/search', icon: Search, active: pathname === '/search' },
+    { id: 'wishlist', label: m.bottomNav.wishlist, to: '/wishlist', icon: Heart, active: pathname === '/wishlist', badge: wishlist.length },
+    { id: 'account', label: m.bottomNav.account, to: '/account', icon: User, active: pathname === '/account' },
   ]
 
   return (
     <motion.nav
-      aria-label="Mobile navigation"
+      aria-label={m.header.mobileNavLabel}
       data-ui-chrome="true"
       className={s.bar}
       initial={false}
@@ -147,8 +149,8 @@ export function MobileBottomNav() {
                 <span className={s.iconWrap}>
                   <Icon aria-hidden strokeWidth={tab.active ? 1.8 : 1.45} />
                   {tab.badge ? (
-                    <span className={s.badge} aria-label={`${tab.badge} saved`}>
-                      {tab.badge > 99 ? '99+' : tab.badge}
+                    <span className={s.badge} aria-label={m.header.savedCount(tab.badge)}>
+                      {tab.badge > 99 ? (lang === 'bn' ? '৯৯+' : '99+') : formatNumber(tab.badge, lang)}
                     </span>
                   ) : null}
                 </span>

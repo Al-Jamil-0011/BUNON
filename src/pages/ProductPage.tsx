@@ -6,11 +6,13 @@ import type { Size } from '../types'
 import { getProductBySlug, getProductById, products } from '../data/products'
 import { fabricDetail } from '../data/images'
 import { deliveryInfo, sizeChart } from '../data/sizeGuide'
+import { useLanguage } from '../context/LanguageContext'
 import { useStore } from '../context/StoreContext'
 import { usePWA } from '../hooks/usePWA'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { bnDeliveryInfo, localizeColor, localizeProduct } from '../i18n/catalog'
 import { Breadcrumbs } from '../components/common/PageHeader'
 import { ProductGallery } from '../components/product/ProductGallery'
 import { ProductRail } from '../components/product/ProductRail'
@@ -23,12 +25,13 @@ import { AccordionItem } from '../components/common/Accordion'
 import { Modal } from '../components/common/Modal'
 import { BottomSheet } from '../components/common/BottomSheet'
 import { NotFoundPage } from './NotFoundPage'
-import { cx, formatBDT } from '../utils/format'
+import { cx, formatBDT, formatNumber } from '../utils/format'
 import s from './ProductPage.module.css'
 
 const deliveryIcons = [Truck, Banknote, RefreshCw]
 
 export default function ProductPage() {
+  const { lang, m } = useLanguage()
   const { slug = '' } = useParams()
   const product = getProductBySlug(slug)
   const { addToCart, toggleWishlist, isWishlisted, setCartOpen, notify } = useStore()
@@ -44,7 +47,8 @@ export default function ProductPage() {
   const [sizeSheet, setSizeSheet] = useState(false)
   const [adding, setAdding] = useState(false)
   const recentIds = useRecentlyViewed(product?.id)
-  usePageTitle(product?.name)
+  const loc = product ? localizeProduct(product, lang) : null
+  usePageTitle(loc?.name)
 
   if (prevProductId !== product?.id) {
     setPrevProductId(product?.id)
@@ -75,11 +79,13 @@ export default function ProductPage() {
   }, [product])
   const recent = recentIds.map(getProductById).filter((p): p is NonNullable<typeof p> => !!p)
 
-  if (!product) return <NotFoundPage />
+  if (!product || !loc) return <NotFoundPage />
   const gallery = [...product.images, fabricDetail[product.fabric]].filter(Boolean)
   const unavailable = new Set(product.unavailableSizes ?? [])
   const wished = isWishlisted(product.id)
-  const colorName = product.colors.find((c) => c.id === color)?.name
+  const selectedColor = product.colors.find((c) => c.id === color)
+  const colorName = selectedColor ? localizeColor(selectedColor.id, selectedColor.name, lang) : ''
+  const localizedDelivery = lang === 'bn' ? bnDeliveryInfo : deliveryInfo
 
   const commitAdd = (chosenSize: Size) => {
     setAdding(true)
@@ -87,7 +93,7 @@ export default function ProductPage() {
       addToCart(product.id, color, chosenSize, qty)
       setAdding(false)
       setSizeSheet(false)
-      notify(`${product.name} — ${chosenSize} added to your bag`)
+      notify(m.common.addedToBagNotify(loc.name, chosenSize))
       setCartOpen(true)
     }, 360)
   }
@@ -108,98 +114,101 @@ export default function ProductPage() {
 
   const addButton = (
     <Button variant="dark" block onClick={add} loading={adding} disabled={!product.inStock}>
-      {!product.inStock ? 'Sold out' : adding ? 'Adding' : size ? 'Add to bag' : isMobile ? 'Add to bag' : 'Select a size'}
+      {!product.inStock ? m.common.soldOut : adding ? m.product.adding : size ? m.product.addToBag : isMobile ? m.product.addToBag : m.product.selectSize}
     </Button>
   )
 
   return (
     <div className={`container ${s.page}`}>
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/shop' }, { label: product.category, href: `/shop/${product.categorySlug}` }, { label: product.name }]} />
+      <Breadcrumbs items={[{ label: m.common.home, href: '/' }, { label: m.common.shop, href: '/shop' }, { label: loc.category, href: `/shop/${product.categorySlug}` }, { label: loc.name }]} />
       <div className={s.layout}>
-        <ProductGallery images={gallery} name={product.name} />
+        <ProductGallery images={gallery} name={loc.name} />
 
         <motion.div className={s.info} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-          {product.badge || !product.inStock ? (
+          {loc.badge || !product.inStock ? (
             <div className={s.badges}>
-              {product.badge ? <Badge tone={product.badge === 'Signature' ? 'brand' : 'muted'}>{product.badge}</Badge> : null}
-              {!product.inStock ? <Badge tone="muted">Sold out</Badge> : null}
+              {loc.badge ? <Badge tone={product.badge === 'Signature' ? 'brand' : 'muted'}>{loc.badge}</Badge> : null}
+              {!product.inStock ? <Badge tone="muted">{m.common.soldOut}</Badge> : null}
             </div>
           ) : null}
           <div>
-            <h1 className={s.title}>{product.name}</h1>
-            <p className={s.sku}>SKU {product.sku} · {product.fabric} · {product.fit}</p>
+            <h1 className={s.title}>{loc.name}</h1>
+            <p className={s.sku}>{m.product.sku} {product.sku} · {loc.fabric} · {loc.fit}</p>
           </div>
           <Price price={product.price} compareAtPrice={product.compareAtPrice} size="lg" showPercent />
-          <p className={s.short}>{product.shortDescription}</p>
+          <p className={s.short}>{loc.shortDescription}</p>
 
           <div>
-            <div className={s.optionHead}><strong>Colour</strong><span>{colorName}</span></div>
-            <div className={s.colors} role="radiogroup" aria-label="Colour">
-              {product.colors.map((c) => (
-                <button key={c.id} type="button" role="radio" aria-checked={color === c.id} aria-label={c.name} title={c.name} className={cx(s.color, color === c.id && s.colorOn)} onClick={() => setColor(c.id)}>
-                  <span style={{ background: c.hex }} />
-                </button>
-              ))}
+            <div className={s.optionHead}><strong>{m.product.colour}</strong><span>{colorName}</span></div>
+            <div className={s.colors} role="radiogroup" aria-label={m.product.colour}>
+              {product.colors.map((c) => {
+                const cname = localizeColor(c.id, c.name, lang)
+                return (
+                  <button key={c.id} type="button" role="radio" aria-checked={color === c.id} aria-label={cname} title={cname} className={cx(s.color, color === c.id && s.colorOn)} onClick={() => setColor(c.id)}>
+                    <span style={{ background: c.hex }} />
+                  </button>
+                )
+              })}
             </div>
           </div>
 
           <div>
-            <div className={s.optionHead}><strong>Size</strong><button type="button" className={s.guide} onClick={() => setGuide(true)}>Size guide</button></div>
-            <div id="size-options" tabIndex={-1} className={s.sizes} role="radiogroup" aria-label="Size" aria-describedby={sizeError ? 'size-error' : undefined}>
+            <div className={s.optionHead}><strong>{m.product.size}</strong><button type="button" className={s.guide} onClick={() => setGuide(true)}>{m.product.sizeGuide}</button></div>
+            <div id="size-options" tabIndex={-1} className={s.sizes} role="radiogroup" aria-label={m.product.size} aria-describedby={sizeError ? 'size-error' : undefined}>
               {product.sizes.map((z) => (
-                <button key={z} type="button" role="radio" aria-checked={size === z} disabled={unavailable.has(z) || !product.inStock} className={cx(s.size, size === z && s.sizeOn)} onClick={() => { setSize(z); setSizeError(false) }} aria-label={`${z}${unavailable.has(z) ? ' — unavailable' : ''}`}>{z}</button>
+                <button key={z} type="button" role="radio" aria-checked={size === z} disabled={unavailable.has(z) || !product.inStock} className={cx(s.size, size === z && s.sizeOn)} onClick={() => { setSize(z); setSizeError(false) }} aria-label={`${z}${unavailable.has(z) ? ` — ${m.common.unavailable}` : ''}`}>{z}</button>
               ))}
             </div>
-            {sizeError ? <p id="size-error" className={s.sizeError} role="alert">Please choose a size.</p> : null}
+            {sizeError ? <p id="size-error" className={s.sizeError} role="alert">{m.product.chooseSizeError}</p> : null}
           </div>
 
           <p className={s.stock}>
             <span className={cx(s.stockDot, !product.inStock && s.stockOut)} aria-hidden />
-            {product.inStock ? (unavailable.size ? `In stock · ${[...unavailable].join(', ')} currently unavailable` : 'In stock') : 'Currently sold out'}
+            {product.inStock ? (unavailable.size ? m.product.inStockExcept([...unavailable].join(', ')) : m.product.inStock) : m.product.currentlySoldOut}
           </p>
 
           <div className={s.buy}>
             <QuantityStepper value={qty} onChange={setQty} />
             {addButton}
-            <button type="button" className={cx(s.wish, wished && s.wishOn)} aria-pressed={wished} aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'} onClick={() => { toggleWishlist(product.id); notify(wished ? 'Removed from wishlist' : 'Saved to wishlist') }}>
+            <button type="button" className={cx(s.wish, wished && s.wishOn)} aria-pressed={wished} aria-label={wished ? m.common.removeFromWishlist(loc.name) : m.common.saveToWishlist(loc.name)} onClick={() => { toggleWishlist(product.id); notify(wished ? m.common.removedFromWishlist : m.common.savedToWishlist) }}>
               <Heart aria-hidden />
             </button>
           </div>
 
           <div className={s.delivery}>
-            {deliveryInfo.map((d, i) => {
+            {localizedDelivery.map((d, i) => {
               const Icon = deliveryIcons[i]
               return <div key={d.title} className={s.deliveryRow}><Icon aria-hidden /><div><strong>{d.title}</strong><span>{d.body}</span></div></div>
             })}
           </div>
 
           <div>
-            <AccordionItem title="Description" defaultOpen><p>{product.description}</p></AccordionItem>
-            <AccordionItem title="Fabric & fit">
+            <AccordionItem title={m.product.description} defaultOpen><p>{loc.description}</p></AccordionItem>
+            <AccordionItem title={m.product.fabricAndFit}>
               <dl className={s.specs}>
-                <dt>Fabric</dt><dd>{product.fabric}</dd>
-                <dt>Fit</dt><dd>{product.fit}</dd>
-                <dt>Collar</dt><dd>Band collar</dd>
-                <dt>Category</dt><dd>{product.category}</dd>
+                <dt>{m.listing.fabric}</dt><dd>{loc.fabric}</dd>
+                <dt>{m.product.fit}</dt><dd>{loc.fit}</dd>
+                <dt>{m.product.collar}</dt><dd>{m.product.bandCollar}</dd>
+                <dt>{m.product.category}</dt><dd>{loc.category}</dd>
               </dl>
             </AccordionItem>
-            <AccordionItem title="Care"><ul>{product.care.map((c) => <li key={c}>{c}</li>)}</ul></AccordionItem>
-            <AccordionItem title="Size & measurements">
-              <SizeTable />
-              <p style={{ marginTop: 12 }}>Garment measurements in inches (demo chart).</p>
+            <AccordionItem title={m.product.care}><ul>{loc.care.map((c) => <li key={c}>{c}</li>)}</ul></AccordionItem>
+            <AccordionItem title={m.product.sizeAndMeasurements}>
+              <SizeTable lang={lang} headers={m.product.sizeTableHeaders} />
+              <p style={{ marginTop: 12 }}>{m.product.demoMeasurementsNote}</p>
             </AccordionItem>
           </div>
         </motion.div>
       </div>
 
       <section className={s.rail} aria-labelledby="related-title">
-        <SectionHeader id="related-title" kicker="You may also like" title={<>Complete the <em>look</em></>} />
-        <ProductRail products={related} label="Related products" />
+        <SectionHeader id="related-title" kicker={m.product.relatedKicker} title={<>{m.product.relatedTitlePrefix}<em>{m.product.relatedTitleEm}</em></>} />
+        <ProductRail products={related} label={m.product.relatedLabel} />
       </section>
       {recent.length ? (
         <section className={s.rail} aria-labelledby="recent-title">
-          <SectionHeader id="recent-title" kicker="Your history" title="Recently viewed" />
-          <ProductRail products={recent} label="Recently viewed products" />
+          <SectionHeader id="recent-title" kicker={m.product.recentKicker} title={m.product.recentTitle} />
+          <ProductRail products={recent} label={m.product.recentLabel} />
         </section>
       ) : null}
 
@@ -213,9 +222,9 @@ export default function ProductPage() {
             className={s.mobileSizeTrigger}
             onClick={() => setSizeSheet(true)}
             aria-haspopup="dialog"
-            aria-label={size ? `Selected size ${size}. Change size` : 'Choose size'}
+            aria-label={m.product.changeSizeAria(size ?? undefined)}
           >
-            <span>{size ? `Size ${size}` : 'Size'}</span>
+            <span>{size ? `${m.common.sizePrefix} ${size}` : m.product.size}</span>
             <ChevronUp size={14} aria-hidden />
           </button>
         ) : null}
@@ -225,16 +234,16 @@ export default function ProductPage() {
       <BottomSheet
         open={sizeSheet}
         onClose={() => setSizeSheet(false)}
-        label="Choose size"
-        title="Select size"
+        label={m.product.chooseSizeLabel}
+        title={m.product.selectSizeTitle}
         compact
       >
         <div className={s.sizeSheetBody}>
           <div className={s.optionHead}>
-            <strong>Colour: {colorName}</strong>
-            <button type="button" className={s.guide} onClick={() => { setSizeSheet(false); setGuide(true) }}>Size guide</button>
+            <strong>{m.product.colour}: {colorName}</strong>
+            <button type="button" className={s.guide} onClick={() => { setSizeSheet(false); setGuide(true) }}>{m.product.sizeGuide}</button>
           </div>
-          <div className={s.sizes} role="radiogroup" aria-label="Choose size">
+          <div className={s.sizes} role="radiogroup" aria-label={m.product.chooseSizeLabel}>
             {product.sizes.map((z) => (
               <button
                 key={z}
@@ -244,14 +253,14 @@ export default function ProductPage() {
                 disabled={unavailable.has(z) || !product.inStock}
                 className={cx(s.size, size === z && s.sizeOn)}
                 onClick={() => { setSize(z); setSizeError(false) }}
-                aria-label={`${z}${unavailable.has(z) ? ' — unavailable' : ''}`}
+                aria-label={`${z}${unavailable.has(z) ? ` — ${m.common.unavailable}` : ''}`}
               >
                 {z}
               </button>
             ))}
           </div>
           <div className={s.sizeSheetQty}>
-            <span className="t-small">Quantity</span>
+            <span className="t-small">{m.product.quantity}</span>
             <QuantityStepper size="sm" value={qty} onChange={setQty} />
           </div>
           <Button
@@ -261,36 +270,36 @@ export default function ProductPage() {
             disabled={!size || !product.inStock}
             onClick={() => size && commitAdd(size)}
           >
-            {size ? `Add to bag · ${formatBDT(product.price * qty)}` : 'Choose a size'}
+            {size ? `${m.product.addToBag} · ${formatBDT(product.price * qty, lang)}` : m.product.chooseSize}
           </Button>
         </div>
       </BottomSheet>
 
       {isMobile ? (
-        <BottomSheet open={guide} onClose={() => setGuide(false)} label="Size guide" title="Size guide">
+        <BottomSheet open={guide} onClose={() => setGuide(false)} label={m.product.sizeGuide} title={m.product.sizeGuide}>
           <div className={s.guideSheetBody}>
-            <p className="t-small t-muted" style={{ marginBottom: 16 }}>Measurements are of the garment, in inches. Compare with a Panjabi that fits you well. (Demo chart.)</p>
-            <SizeTable />
-            <p className="t-small t-muted" style={{ marginTop: 16 }}>Between sizes? Choose the larger size for a relaxed drape, or the smaller for a closer fit.</p>
+            <p className="t-small t-muted" style={{ marginBottom: 16 }}>{m.product.sizeGuideIntro}</p>
+            <SizeTable lang={lang} headers={m.product.sizeTableHeaders} />
+            <p className="t-small t-muted" style={{ marginTop: 16 }}>{m.product.sizeGuideTip}</p>
           </div>
         </BottomSheet>
       ) : (
-        <Modal open={guide} onClose={() => setGuide(false)} title="Size guide">
-          <p className="t-small t-muted" style={{ marginBottom: 16 }}>Measurements are of the garment, in inches. Compare with a Panjabi that fits you well. (Demo chart.)</p>
-          <SizeTable />
-          <p className="t-small t-muted" style={{ marginTop: 16 }}>Between sizes? Choose the larger size for a relaxed drape, or the smaller for a closer fit.</p>
+        <Modal open={guide} onClose={() => setGuide(false)} title={m.product.sizeGuide}>
+          <p className="t-small t-muted" style={{ marginBottom: 16 }}>{m.product.sizeGuideIntro}</p>
+          <SizeTable lang={lang} headers={m.product.sizeTableHeaders} />
+          <p className="t-small t-muted" style={{ marginTop: 16 }}>{m.product.sizeGuideTip}</p>
         </Modal>
       )}
     </div>
   )
 }
 
-function SizeTable() {
+function SizeTable({ lang, headers }: { lang: 'en' | 'bn'; headers: { size: string; chest: string; length: string; shoulder: string; sleeve: string } }) {
   return (
     <div className={s.tableWrap}>
       <table className={s.table}>
-        <thead><tr><th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Length</th><th scope="col">Shoulder</th><th scope="col">Sleeve</th></tr></thead>
-        <tbody>{sizeChart.map((r) => <tr key={r.size}><th scope="row">{r.size}</th><td>{r.chest}</td><td>{r.length}</td><td>{r.shoulder}</td><td>{r.sleeve}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">{headers.size}</th><th scope="col">{headers.chest}</th><th scope="col">{headers.length}</th><th scope="col">{headers.shoulder}</th><th scope="col">{headers.sleeve}</th></tr></thead>
+        <tbody>{sizeChart.map((r) => <tr key={r.size}><th scope="row">{r.size}</th><td>{formatNumber(r.chest, lang, 1)}</td><td>{formatNumber(r.length, lang, 1)}</td><td>{formatNumber(r.shoulder, lang, 1)}</td><td>{formatNumber(r.sleeve, lang, 1)}</td></tr>)}</tbody>
       </table>
     </div>
   )

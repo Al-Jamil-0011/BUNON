@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { WifiOff, X } from 'lucide-react'
+import { useLanguage } from '../../context/LanguageContext'
 import { usePWA } from '../../hooks/usePWA'
 import { ease } from '../../theme/motion'
 import s from './OfflineNotice.module.css'
 
 export function OfflineNotice() {
+  const { m } = useLanguage()
   const { isOnline } = usePWA()
   const [dismissed, setDismissed] = useState(false)
   const reduce = useReducedMotion()
@@ -28,9 +30,9 @@ export function OfflineNotice() {
         >
           <span className={s.inner}>
             <WifiOff size={15} aria-hidden />
-            <span>Offline — bag &amp; wishlist remain saved on this device.</span>
+            <span>{m.pwa.offlineBanner}</span>
           </span>
-          <button type="button" className={s.close} onClick={() => setDismissed(true)} aria-label="Dismiss offline notice">
+          <button type="button" className={s.close} onClick={() => setDismissed(true)} aria-label={m.pwa.dismissOffline}>
             <X size={15} aria-hidden />
           </button>
         </motion.div>

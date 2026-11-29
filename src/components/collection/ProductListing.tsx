@@ -3,7 +3,9 @@ import { useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpDown, Check as CheckIcon, SlidersHorizontal, X } from 'lucide-react'
 import type { Product } from '../../types'
+import { useLanguage } from '../../context/LanguageContext'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { bnColorFamilyLabels, bnPriceRangeLabels, bnSortLabels, localizeFabric } from '../../i18n/catalog'
 import { ProductCard } from '../product/ProductCard'
 import { Drawer } from '../common/Drawer'
 import { BottomSheet } from '../common/BottomSheet'
@@ -12,12 +14,13 @@ import { AccordionItem } from '../common/Accordion'
 import { Check } from '../forms/Field'
 import { activeFilterCount, allFabrics, allSizes, applyFilters, colorFamilies, matches, priceRanges, readFilters, sortOptions, writeFilters, type FilterState } from '../../utils/filters'
 import { ease } from '../../theme/motion'
-import { cx } from '../../utils/format'
+import { cx, formatNumber } from '../../utils/format'
 import s from './ProductListing.module.css'
 
 type Props = { products: Product[]; emptyAction?: React.ReactNode }
 
 export function ProductListing({ products, emptyAction }: Props) {
+  const { lang, m } = useLanguage()
   const [params, setParams] = useSearchParams()
   const filters = readFilters(params)
   const [drawer, setDrawer] = useState(false)
@@ -25,7 +28,12 @@ export function ProductListing({ products, emptyAction }: Props) {
   const isMobile = useMediaQuery('(max-width: 767px)')
   const results = useMemo(() => applyFilters(products, filters), [products, filters])
   const n = activeFilterCount(filters)
-  const currentSortLabel = sortOptions.find((o) => o.id === filters.sort)?.label ?? 'Featured'
+  const sortLabel = (id: string, fallback: string) => (lang === 'bn' ? (bnSortLabels[id] ?? fallback) : fallback)
+  const colorLabel = (id: string, fallback: string) => (lang === 'bn' ? (bnColorFamilyLabels[id] ?? fallback) : fallback)
+  const priceLabel = (id: string, fallback: string) => (lang === 'bn' ? (bnPriceRangeLabels[id] ?? fallback) : fallback)
+
+  const currentSortObj = sortOptions.find((o) => o.id === filters.sort)
+  const currentSortLabel = currentSortObj ? sortLabel(currentSortObj.id, currentSortObj.label) : sortLabel('featured', 'Featured')
 
   const update = (patch: Partial<FilterState>) => setParams(writeFilters({ ...filters, ...patch }, params), { replace: true, preventScrollReset: true })
   const toggle = (key: 'fabric' | 'color' | 'size' | 'price', value: string) => {
@@ -36,48 +44,54 @@ export function ProductListing({ products, emptyAction }: Props) {
   const countFor = (_key: keyof FilterState, patch: Partial<FilterState>) => products.filter((p) => matches(p, { ...filters, ...patch })).length
 
   const chips = [
-    ...filters.fabric.map((v) => ({ key: 'fabric' as const, v, label: v })),
-    ...filters.color.map((v) => ({ key: 'color' as const, v, label: colorFamilies.find((c) => c.id === v)?.label ?? v })),
-    ...filters.size.map((v) => ({ key: 'size' as const, v, label: `Size ${v}` })),
-    ...filters.price.map((v) => ({ key: 'price' as const, v, label: priceRanges.find((r) => r.id === v)?.label ?? v })),
+    ...filters.fabric.map((v) => ({ key: 'fabric' as const, v, label: localizeFabric(v as Product['fabric'], lang) })),
+    ...filters.color.map((v) => {
+      const cf = colorFamilies.find((c) => c.id === v)
+      return { key: 'color' as const, v, label: cf ? colorLabel(cf.id, cf.label) : v }
+    }),
+    ...filters.size.map((v) => ({ key: 'size' as const, v, label: `${m.common.sizePrefix} ${v}` })),
+    ...filters.price.map((v) => {
+      const pr = priceRanges.find((r) => r.id === v)
+      return { key: 'price' as const, v, label: pr ? priceLabel(pr.id, pr.label) : v }
+    }),
   ]
 
   const panel = (
     <div>
-      <AccordionItem title="Fabric" defaultOpen compact>
+      <AccordionItem title={m.listing.fabric} defaultOpen compact>
         <div className={s.options}>
-          {allFabrics.map((f) => <Check key={f} label={f} checked={filters.fabric.includes(f)} onChange={() => toggle('fabric', f)} count={countFor('fabric', { fabric: [f] })} />)}
+          {allFabrics.map((f) => <Check key={f} label={localizeFabric(f, lang)} checked={filters.fabric.includes(f)} onChange={() => toggle('fabric', f)} count={countFor('fabric', { fabric: [f] })} />)}
         </div>
       </AccordionItem>
-      <AccordionItem title="Size" defaultOpen compact>
-        <div className={s.sizes} role="group" aria-label="Size">
+      <AccordionItem title={m.listing.size} defaultOpen compact>
+        <div className={s.sizes} role="group" aria-label={m.listing.size}>
           {allSizes.map((z) => (
             <button key={z} type="button" aria-pressed={filters.size.includes(z)} className={cx(s.sizeBtn, filters.size.includes(z) && s.sizeOn)} onClick={() => toggle('size', z)}>{z}</button>
           ))}
         </div>
       </AccordionItem>
-      <AccordionItem title="Colour" defaultOpen compact>
+      <AccordionItem title={m.listing.colour} defaultOpen compact>
         <div className={s.options}>
           {colorFamilies.map((c) => (
-            <Check key={c.id} label={<><span className={s.swatchDot} style={{ background: c.hex }} />{c.label}</>} checked={filters.color.includes(c.id)} onChange={() => toggle('color', c.id)} count={countFor('color', { color: [c.id] })} />
+            <Check key={c.id} label={<><span className={s.swatchDot} style={{ background: c.hex }} />{colorLabel(c.id, c.label)}</>} checked={filters.color.includes(c.id)} onChange={() => toggle('color', c.id)} count={countFor('color', { color: [c.id] })} />
           ))}
         </div>
       </AccordionItem>
-      <AccordionItem title="Price" defaultOpen compact>
+      <AccordionItem title={m.listing.price} defaultOpen compact>
         <div className={s.options}>
-          {priceRanges.map((r) => <Check key={r.id} label={r.label} checked={filters.price.includes(r.id)} onChange={() => toggle('price', r.id)} count={countFor('price', { price: [r.id] })} />)}
+          {priceRanges.map((r) => <Check key={r.id} label={priceLabel(r.id, r.label)} checked={filters.price.includes(r.id)} onChange={() => toggle('price', r.id)} count={countFor('price', { price: [r.id] })} />)}
         </div>
       </AccordionItem>
-      <AccordionItem title="Availability" defaultOpen compact>
-        <Check label="In stock only" checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} />
+      <AccordionItem title={m.listing.availability} defaultOpen compact>
+        <Check label={m.listing.inStockOnly} checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} />
       </AccordionItem>
     </div>
   )
 
   const filterFooter = (
     <div className={s.drawerFoot}>
-      <Button variant="secondary" onClick={clear} disabled={!n}>Clear</Button>
-      <Button onClick={() => setDrawer(false)}>Show {results.length} {results.length === 1 ? 'product' : 'products'}</Button>
+      <Button variant="secondary" onClick={clear} disabled={!n}>{m.listing.clear}</Button>
+      <Button onClick={() => setDrawer(false)}>{m.listing.showProducts(results.length)}</Button>
     </div>
   )
 
@@ -86,14 +100,14 @@ export function ProductListing({ products, emptyAction }: Props) {
       <div className={s.toolbar}>
         <div className={s.toolLeft}>
           <button type="button" className={s.filterBtn} onClick={() => setDrawer(true)} aria-haspopup="dialog">
-            <SlidersHorizontal aria-hidden /> Filter{n ? ` (${n})` : ''}
+            <SlidersHorizontal aria-hidden /> {m.listing.filter}{n ? ` (${formatNumber(n, lang)})` : ''}
           </button>
-          <span className={s.count} aria-live="polite">{results.length} {results.length === 1 ? 'product' : 'products'}</span>
+          <span className={s.count} aria-live="polite">{m.listing.productCount(results.length)}</span>
         </div>
         <div className={s.sort}>
-          <label htmlFor="sort">Sort</label>
+          <label htmlFor="sort">{m.listing.sort}</label>
           <select id="sort" className={s.sortSelect} value={filters.sort} onChange={(e) => update({ sort: e.target.value })}>
-            {sortOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            {sortOptions.map((o) => <option key={o.id} value={o.id}>{sortLabel(o.id, o.label)}</option>)}
           </select>
         </div>
         <button type="button" className={s.sortMobileBtn} onClick={() => setSortSheet(true)} aria-haspopup="dialog">
@@ -103,10 +117,10 @@ export function ProductListing({ products, emptyAction }: Props) {
       </div>
 
       <div className={s.layout}>
-        <aside className={s.sidebar} aria-label="Filters">
+        <aside className={s.sidebar} aria-label={m.listing.filters}>
           <div className={s.sideHead}>
-            <span className="t-label">Filter</span>
-            {n ? <button type="button" className={s.clear} onClick={clear}>Clear all</button> : null}
+            <span className="t-label">{m.listing.filter}</span>
+            {n ? <button type="button" className={s.clear} onClick={clear}>{m.listing.clearAll}</button> : null}
           </div>
           {panel}
         </aside>
@@ -115,10 +129,10 @@ export function ProductListing({ products, emptyAction }: Props) {
           {chips.length ? (
             <div className={s.chips}>
               {chips.map((c) => (
-                <button key={c.key + c.v} type="button" className={s.chip} onClick={() => toggle(c.key, c.v)} aria-label={`Remove filter ${c.label}`}>{c.label} <X aria-hidden /></button>
+                <button key={c.key + c.v} type="button" className={s.chip} onClick={() => toggle(c.key, c.v)} aria-label={m.listing.removeFilter(c.label)}>{c.label} <X aria-hidden /></button>
               ))}
-              {filters.inStock ? <button type="button" className={s.chip} onClick={() => update({ inStock: false })}>In stock <X aria-hidden /></button> : null}
-              <button type="button" className={s.clear} onClick={clear}>Clear all</button>
+              {filters.inStock ? <button type="button" className={s.chip} onClick={() => update({ inStock: false })}>{m.listing.inStock} <X aria-hidden /></button> : null}
+              <button type="button" className={s.clear} onClick={clear}>{m.listing.clearAll}</button>
             </div>
           ) : null}
 
@@ -134,9 +148,9 @@ export function ProductListing({ products, emptyAction }: Props) {
             </motion.div>
           ) : (
             <div className={s.empty}>
-              <h2 className="t-display-s">No pieces match these filters</h2>
-              <p>Try removing a filter or two — or explore the full collection.</p>
-              {n ? <Button variant="secondary" onClick={clear}>Clear filters</Button> : emptyAction}
+              <h2 className="t-display-s">{m.listing.emptyTitle}</h2>
+              <p>{m.listing.emptyBody}</p>
+              {n ? <Button variant="secondary" onClick={clear}>{m.listing.clearFilters}</Button> : emptyAction}
             </div>
           )}
         </div>
@@ -147,8 +161,8 @@ export function ProductListing({ products, emptyAction }: Props) {
           <BottomSheet
             open={drawer}
             onClose={() => setDrawer(false)}
-            label="Filters"
-            title={`Filter${n ? ` (${n})` : ''}`}
+            label={m.listing.filters}
+            title={`${m.listing.filter}${n ? ` (${formatNumber(n, lang)})` : ''}`}
             footer={filterFooter}
           >
             <div className={s.drawerBody}>{panel}</div>
@@ -157,11 +171,11 @@ export function ProductListing({ products, emptyAction }: Props) {
           <BottomSheet
             open={sortSheet}
             onClose={() => setSortSheet(false)}
-            label="Sort products"
-            title="Sort by"
+            label={m.listing.sortProducts}
+            title={m.listing.sortBy}
             compact
           >
-            <div className={s.sortSheetList} role="radiogroup" aria-label="Sort products">
+            <div className={s.sortSheetList} role="radiogroup" aria-label={m.listing.sortProducts}>
               {sortOptions.map((o) => {
                 const active = filters.sort === o.id
                 return (
@@ -176,7 +190,7 @@ export function ProductListing({ products, emptyAction }: Props) {
                       setSortSheet(false)
                     }}
                   >
-                    <span>{o.label}</span>
+                    <span>{sortLabel(o.id, o.label)}</span>
                     {active ? <CheckIcon size={16} aria-hidden /> : null}
                   </button>
                 )
@@ -189,8 +203,8 @@ export function ProductListing({ products, emptyAction }: Props) {
           open={drawer}
           onClose={() => setDrawer(false)}
           side="left"
-          label="Filters"
-          title={`Filter${n ? ` (${n})` : ''}`}
+          label={m.listing.filters}
+          title={`${m.listing.filter}${n ? ` (${formatNumber(n, lang)})` : ''}`}
           footer={filterFooter}
         >
           <div className={s.drawerBody}>{panel}</div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
-import { site } from '../../data/site'
+import { useLanguage } from '../../context/LanguageContext'
 import { WovenMark } from '../../components/brand/Wordmark'
 import { Reveal } from '../../components/animations/Reveal'
 import s from './Newsletter.module.css'
@@ -9,6 +9,7 @@ import s from './Newsletter.module.css'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export function Newsletter() {
+  const { m } = useLanguage()
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'error' | 'loading' | 'done'>('idle')
 
@@ -25,22 +26,22 @@ export function Newsletter() {
       <div className="container">
         <Reveal className={s.inner}>
           <WovenMark className={s.mark} />
-          <h2 id="newsletter-title" className="t-display-m">{site.newsletter.title}</h2>
-          <p className={`t-body-l ${s.body}`}>{site.newsletter.body}</p>
+          <h2 id="newsletter-title" className="t-display-m">{m.home.newsletterTitle}</h2>
+          <p className={`t-body-l ${s.body}`}>{m.home.newsletterBody}</p>
           <AnimatePresence mode="wait">
             {state === 'done' ? (
               <motion.p key="done" className={s.success} role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                Thank you — you’re on the list. (Demo: no email was sent or stored.)
+                {m.home.newsletterSuccess}
               </motion.p>
             ) : (
               <motion.form key="form" className={s.form} onSubmit={submit} noValidate exit={{ opacity: 0 }}>
                 <div className={s.field}>
-                  <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+                  <label htmlFor="newsletter-email" className="sr-only">{m.home.newsletterLabel}</label>
                   <input
                     id="newsletter-email"
                     type="email"
                     className={s.input}
-                    placeholder="Your email address"
+                    placeholder={m.home.newsletterPlaceholder}
                     value={email}
                     onChange={(e) => { setEmail(e.target.value); if (state === 'error') setState('idle') }}
                     aria-invalid={state === 'error'}
@@ -48,11 +49,11 @@ export function Newsletter() {
                     autoComplete="email"
                   />
                   <button type="submit" className={s.submit} disabled={state === 'loading'}>
-                    {state === 'loading' ? 'Joining…' : 'Subscribe'} <ArrowRight aria-hidden />
+                    {state === 'loading' ? m.home.newsletterLoading : m.home.newsletterSubmit} <ArrowRight aria-hidden />
                   </button>
                 </div>
-                {state === 'error' ? <p id="newsletter-error" className={s.error} role="alert">Please enter a valid email address.</p> : null}
-                <p className={s.fine}>By subscribing you agree to receive emails from BUNON. Unsubscribe any time.</p>
+                {state === 'error' ? <p id="newsletter-error" className={s.error} role="alert">{m.home.newsletterError}</p> : null}
+                <p className={s.fine}>{m.home.newsletterFine}</p>
               </motion.form>
             )}
           </AnimatePresence>

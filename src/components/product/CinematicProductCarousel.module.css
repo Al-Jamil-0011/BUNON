@@ -1,0 +1,149 @@
+.wrap {
+  position: relative;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-forest-fixed);
+  color: var(--text-on-brand);
+  padding-top: clamp(32px, 4.8vw, 70px);
+  padding-bottom: clamp(36px, 5.2vw, 76px);
+  touch-action: pan-y;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.set {
+  display: flex;
+  flex: none;
+  gap: clamp(14px, 1.5vw, 24px);
+  padding-right: clamp(14px, 1.5vw, 24px);
+}
+
+.slide {
+  flex: none;
+  width: clamp(210px, 21.5vw, 310px);
+}
+
+/* Concave ivory lens masks creating the curved cinema frame */
+.curve {
+  position: absolute;
+  left: -2px;
+  width: calc(100% + 4px);
+  height: clamp(28px, 4.2vw, 62px);
+  z-index: 4;
+  pointer-events: none;
+  display: block;
+}
+
+.curveTop {
+  top: -1px;
+}
+
+.curveBottom {
+  bottom: -1px;
+}
+
+.edgeLeft,
+.edgeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(20px, 4vw, 64px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.edgeLeft {
+  left: 0;
+  background: linear-gradient(90deg, rgb(24 59 50 / 0.28) 0%, rgb(24 59 50 / 0) 100%);
+}
+
+.edgeRight {
+  right: 0;
+  background: linear-gradient(270deg, rgb(24 59 50 / 0.28) 0%, rgb(24 59 50 / 0) 100%);
+}
+
+/* Editorial progress bar + arrow / pause controls */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.progress {
+  flex: 1;
+  height: 1px;
+  background: var(--border-default);
+  position: relative;
+  overflow: hidden;
+}
+
+.bar {
+  position: absolute;
+  inset: 0;
+  background: var(--color-forest);
+  transform-origin: left;
+  transform: scaleX(0.25);
+}
+
+.btnGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.arrow {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+
+.arrow:hover {
+  background: var(--color-forest);
+  color: var(--color-ivory);
+  border-color: var(--color-forest);
+}
+
+.arrow[aria-pressed='true'] {
+  background: var(--color-stone);
+  border-color: var(--color-ink);
+}
+
+.arrow svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.4;
+}
+
+@media (max-width: 767px) {
+  .slide {
+    width: clamp(195px, 56vw, 245px);
+  }
+  .controls {
+    margin-top: var(--space-5);
+  }
+  .arrow {
+    width: 44px;
+    height: 44px;
+  }
+}

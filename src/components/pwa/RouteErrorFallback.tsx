@@ -1,10 +1,12 @@
 import { WifiOff } from 'lucide-react'
+import { useLanguage } from '../../context/LanguageContext'
 import { usePWA } from '../../hooks/usePWA'
 import { WovenMark } from '../brand/Wordmark'
 import { Button } from '../common/Button'
 
 /** Branded route fallback when a page fails to load (e.g. uncached lazy chunk offline). */
 export function RouteErrorFallback() {
+  const { m } = useLanguage()
   const { isOnline } = usePWA()
   return (
     <section
@@ -19,16 +21,14 @@ export function RouteErrorFallback() {
     >
       <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--space-5)', maxWidth: '30rem' }}>
         {isOnline ? <WovenMark animate /> : <WifiOff size={28} strokeWidth={1.4} color="var(--color-forest)" aria-hidden />}
-        <p className="t-label t-subtle">{isOnline ? 'Connection issue' : 'Offline'}</p>
-        <h1 className="t-display-m">{isOnline ? 'Unable to load this page.' : 'You are currently offline.'}</h1>
+        <p className="t-label t-subtle">{isOnline ? m.pwa.connIssueTag : m.pwa.offlineTag}</p>
+        <h1 className="t-display-m">{isOnline ? m.pwa.connHeading : m.pwa.offlineHeading}</h1>
         <p className="t-muted">
-          {isOnline
-            ? 'Please refresh to try again.'
-            : 'This view was not cached on your device yet. Your bag and wishlist remain saved locally.'}
+          {isOnline ? m.pwa.connBody : m.pwa.offlineBody}
         </p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <Button onClick={() => window.location.reload()}>Try again</Button>
-          <Button to="/" variant="secondary">Return home</Button>
+          <Button onClick={() => window.location.reload()}>{m.pwa.tryAgain}</Button>
+          <Button to="/" variant="secondary">{m.pwa.returnHome}</Button>
         </div>
       </div>
     </section>

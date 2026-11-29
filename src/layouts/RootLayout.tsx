@@ -10,17 +10,19 @@ import { Toast } from '../components/common/Toast'
 import { InstallPromptSheet } from '../components/pwa/InstallPromptSheet'
 import { UpdateToast } from '../components/pwa/UpdateToast'
 import { OfflineNotice } from '../components/pwa/OfflineNotice'
+import { useLanguage } from '../context/LanguageContext'
 import { useTabScrollPreservation } from '../hooks/useTabScrollPreservation'
 import { ease } from '../theme/motion'
 
 export function RootLayout() {
+  const { m } = useLanguage()
   const { pathname } = useLocation()
   const reduce = useReducedMotion()
   useTabScrollPreservation()
 
   return (
     <MotionConfig reducedMotion="user">
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">{m.meta.skipToContent}</a>
       <AnnouncementBar />
       <Header />
       <OfflineNotice />

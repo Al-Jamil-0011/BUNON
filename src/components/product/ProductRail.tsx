@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Product } from '../../types'
+import { useLanguage } from '../../context/LanguageContext'
 import { ProductCard } from './ProductCard'
 import { RevealGroup, RevealItem } from '../animations/Reveal'
 import s from './ProductRail.module.css'
 
 /** Horizontal, scroll-snapping product carousel with arrow + keyboard controls and a progress rule. */
 export function ProductRail({ products, label }: { products: Product[]; label: string }) {
+  const { m } = useLanguage()
   const track = useRef<HTMLDivElement>(null)
   const [progress, setProgress] = useState(0)
   const [edges, setEdges] = useState({ start: true, end: false })
@@ -57,8 +59,8 @@ export function ProductRail({ products, label }: { products: Product[]; label: s
         <div className={s.progress} aria-hidden>
           <motion.div className={s.bar} animate={{ scaleX: Math.max(visibleFraction, progress) }} transition={{ duration: 0.3 }} style={{ scaleX: visibleFraction }} />
         </div>
-        <button type="button" className={s.arrow} onClick={() => page(-1)} disabled={edges.start} aria-label="Previous products"><ArrowLeft aria-hidden /></button>
-        <button type="button" className={s.arrow} onClick={() => page(1)} disabled={edges.end} aria-label="Next products"><ArrowRight aria-hidden /></button>
+        <button type="button" className={s.arrow} onClick={() => page(-1)} disabled={edges.start} aria-label={m.home.carouselLeft}><ArrowLeft aria-hidden /></button>
+        <button type="button" className={s.arrow} onClick={() => page(1)} disabled={edges.end} aria-label={m.home.carouselRight}><ArrowRight aria-hidden /></button>
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
-.section { background: var(--surface-brand); color: var(--text-on-brand); padding-block: var(--section-y); position: relative; overflow: hidden; }
+.section { background: var(--surface-brand); color: var(--text-on-brand); padding-block: var(--section-y); padding-top: calc(var(--section-y) + clamp(24px, 3vw, 44px)); position: relative; overflow: hidden; }
+.topCurve { position: absolute; top: -1px; left: -2px; width: calc(100% + 4px); height: clamp(28px, 4.2vw, 62px); z-index: 2; pointer-events: none; display: block; }
 .layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: var(--space-8); align-items: start; }
 .visual { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-height) + var(--space-6)); }
 .frame { aspect-ratio: 4 / 5; }

@@ -29,3 +29,21 @@
 .t-subtle { color: var(--text-tertiary); }
 .t-measure { max-width: 34rem; }
 .t-pretty { text-wrap: pretty; }
+
+/* Bengali script refinements so conjuncts and diacritics breathe naturally without Latin tracking rules. */
+html[lang="bn"] .t-display-xl,
+html[lang="bn"] .t-display-l,
+html[lang="bn"] .t-display-m,
+html[lang="bn"] .t-display-s {
+  letter-spacing: 0;
+  line-height: 1.24;
+}
+html[lang="bn"] .t-label {
+  letter-spacing: 0.03em;
+  text-transform: none;
+  line-height: 1.45;
+}
+html[lang="bn"] .t-heading {
+  letter-spacing: 0;
+  line-height: 1.35;
+}

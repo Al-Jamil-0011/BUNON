@@ -1,16 +1,18 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { useLanguage } from '../../context/LanguageContext'
 import { cx } from '../../utils/format'
 import s from './Field.module.css'
 
 type Base = { label: string; error?: string; hint?: string; required?: boolean; optional?: boolean; className?: string }
 
 function Shell({ label, error, hint, required, optional, className, id, children }: Base & { id: string; children: ReactNode }) {
+  const { m } = useLanguage()
   return (
     <div className={cx(s.field, error && s.invalid, className)}>
       <label htmlFor={id} className={s.label}>
         {label}
         {required ? <span className={s.req} aria-hidden>*</span> : null}
-        {optional ? <span className={s.optional}>(optional)</span> : null}
+        {optional ? <span className={s.optional}>{m.common.optional}</span> : null}
       </label>
       {children}
       {error ? <span id={`${id}-err`} className={s.error} role="alert">{error}</span> : hint ? <span id={`${id}-hint`} className={s.hint}>{hint}</span> : null}

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import { Heart, Plus, User, HelpCircle, Smartphone } from 'lucide-react'
+import { Heart, Languages, Plus, User, HelpCircle, Smartphone } from 'lucide-react'
 import { primaryNav } from '../../data/navigation'
-import { site } from '../../data/site'
+import { useLanguage } from '../../context/LanguageContext'
 import { usePWA } from '../../hooks/usePWA'
+import { getPrimaryNav } from '../../i18n/catalog'
 import { Drawer } from '../common/Drawer'
 import { Wordmark } from '../brand/Wordmark'
 import { ease } from '../../theme/motion'
@@ -14,19 +15,21 @@ import s from './MobileNav.module.css'
 export function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [expanded, setExpanded] = useState<string | null>(null)
   const { showInstallOption, openInstallFlow } = usePWA()
+  const { lang, toggleLang, m } = useLanguage()
+  const navItems = getPrimaryNav(lang, primaryNav)
 
   return (
     <Drawer
       open={open}
       onClose={onClose}
       side="left"
-      label="Menu"
-      title="Menu"
+      label={m.header.menuTitle}
+      title={m.header.menuTitle}
       headStart={<Wordmark size="sm" />}
       footer={
         <div className={s.foot}>
-          <span className={s.tagline}>{site.tagline}</span>
-          <span>{site.contact.address}</span>
+          <span className={s.tagline}>{m.site.tagline}</span>
+          <span>{m.site.address}</span>
         </div>
       }
     >
@@ -36,28 +39,28 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
         animate="show"
         variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.2 } } }}
       >
-        {primaryNav.map((item) => (
-          <motion.li key={item.label} className={s.item} variants={{ hidden: { opacity: 0, x: -16 }, show: { opacity: 1, x: 0, transition: { duration: 0.6, ease: ease.silk } } }}>
+        {navItems.map((item) => (
+          <motion.li key={item.href} className={s.item} variants={{ hidden: { opacity: 0, x: -16 }, show: { opacity: 1, x: 0, transition: { duration: 0.6, ease: ease.silk } } }}>
             {item.mega ? (
               <>
                 <button
                   type="button"
-                  className={cx(s.toggle, expanded === item.label && s.toggleOpen)}
-                  aria-expanded={expanded === item.label}
-                  onClick={() => setExpanded((e) => (e === item.label ? null : item.label))}
+                  className={cx(s.toggle, expanded === item.href && s.toggleOpen)}
+                  aria-expanded={expanded === item.href}
+                  onClick={() => setExpanded((e) => (e === item.href ? null : item.href))}
                 >
                   {item.label}
                   <Plus aria-hidden />
                 </button>
                 <AnimatePresence initial={false}>
-                  {expanded === item.label ? (
+                  {expanded === item.href ? (
                     <motion.div className={s.sub} initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.45, ease: ease.inOut }}>
                       <div className={s.subInner}>
                         {item.mega.groups.map((g) => (
                           <div key={g.title}>
                             <p className={cx('t-label', s.subTitle)}>{g.title}</p>
                             {g.links.map((l) => (
-                              <Link key={l.label} to={l.href} className={s.subLink} onClick={onClose}>{l.label}</Link>
+                              <Link key={l.href + l.label} to={l.href} className={s.subLink} onClick={onClose}>{l.label}</Link>
                             ))}
                           </div>
                         ))}
@@ -73,9 +76,12 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
         ))}
       </motion.ul>
       <div className={s.utility}>
-        <Link to="/account" className={s.utilLink} onClick={onClose}><User aria-hidden /> Account</Link>
-        <Link to="/wishlist" className={s.utilLink} onClick={onClose}><Heart aria-hidden /> Wishlist</Link>
-        <Link to="/contact" className={s.utilLink} onClick={onClose}><HelpCircle aria-hidden /> Help &amp; Contact</Link>
+        <button type="button" className={s.utilLink} onClick={toggleLang}>
+          <Languages aria-hidden /> {m.lang.currentName} → {m.lang.labelNext}
+        </button>
+        <Link to="/account" className={s.utilLink} onClick={onClose}><User aria-hidden /> {m.header.account}</Link>
+        <Link to="/wishlist" className={s.utilLink} onClick={onClose}><Heart aria-hidden /> {m.header.wishlist}</Link>
+        <Link to="/contact" className={s.utilLink} onClick={onClose}><HelpCircle aria-hidden /> {m.header.helpAndContact}</Link>
         {showInstallOption ? (
           <button
             type="button"
@@ -85,7 +91,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
               void openInstallFlow()
             }}
           >
-            <Smartphone aria-hidden /> Install App
+            <Smartphone aria-hidden /> {m.header.installApp}
           </button>
         ) : null}
       </div>

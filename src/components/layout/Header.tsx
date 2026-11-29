@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { ChevronDown, ChevronLeft, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Heart, Languages, Menu, Search, ShoppingBag, User } from 'lucide-react'
 import { primaryNav } from '../../data/navigation'
 import { images } from '../../data/images'
+import { useLanguage } from '../../context/LanguageContext'
 import { useStore } from '../../context/StoreContext'
 import { useEscape } from '../../hooks/useEscape'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { getPrimaryNav } from '../../i18n/catalog'
 import { Wordmark } from '../brand/Wordmark'
 import { IconButton, IconLink } from '../common/IconButton'
 import { Img } from '../common/Img'
@@ -18,6 +20,8 @@ import s from './Header.module.css'
 
 export function Header() {
   const { cartCount, wishlist, setCartOpen, setSearchOpen } = useStore()
+  const { lang, isBn, toggleLang, m } = useLanguage()
+  const navItems = getPrimaryNav(lang, primaryNav)
   const [solid, setSolid] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
@@ -61,14 +65,14 @@ export function Header() {
   const close = useCallback(() => setOpenMenu(null), [])
   useEscape(!!openMenu, close)
 
-  const openWithIntent = (label: string) => { window.clearTimeout(closeTimer.current); setOpenMenu(label) }
+  const openWithIntent = (key: string) => { window.clearTimeout(closeTimer.current); setOpenMenu(key) }
   const closeWithIntent = () => { closeTimer.current = window.setTimeout(() => setOpenMenu(null), 140) }
-  const active = primaryNav.find((n) => n.label === openMenu)
+  const active = navItems.find((n) => n.href === openMenu)
   // On the homepage and Our Story hero the header floats over the photograph in ivory.
   const overlay = (pathname === '/' || pathname === '/our-story') && !solid && !openMenu
 
   const showMobileBack = !isTabRoot(pathname)
-  const mobileTitle = getMobilePageTitle(pathname)
+  const mobileTitle = getMobilePageTitle(pathname, lang)
 
   const handleMobileBack = () => {
     const stateIdx = typeof window.history.state?.idx === 'number' ? window.history.state.idx : 0
@@ -84,13 +88,13 @@ export function Header() {
       <header className={cx(s.header, solid && s.solid, openMenu && s.menuOpen, overlay && s.overlay)} onMouseLeave={closeWithIntent}>
         <div className={cx('container', s.row)}>
           <div className={s.tabletLeft}>
-            <IconButton label="Open menu" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen}><Menu aria-hidden /></IconButton>
-            <IconButton label="Search" onClick={() => setSearchOpen(true)}><Search aria-hidden /></IconButton>
+            <IconButton label={m.header.openMenu} onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen}><Menu aria-hidden /></IconButton>
+            <IconButton label={m.header.search} onClick={() => setSearchOpen(true)}><Search aria-hidden /></IconButton>
           </div>
 
           <div className={s.mobileAppLeft}>
             {showMobileBack ? (
-              <IconButton label="Go back" onClick={handleMobileBack}>
+              <IconButton label={m.header.goBack} onClick={handleMobileBack}>
                 <ChevronLeft aria-hidden />
               </IconButton>
             ) : (
@@ -98,17 +102,17 @@ export function Header() {
             )}
           </div>
 
-          <nav className={s.nav} aria-label="Primary">
+          <nav className={s.nav} aria-label={m.header.primaryNavLabel}>
             <ul className={s.navList}>
-              {primaryNav.map((item) => (
-                <li key={item.label} className={s.navItem} onMouseEnter={() => (item.mega ? openWithIntent(item.label) : closeWithIntent())}>
+              {navItems.map((item) => (
+                <li key={item.href} className={s.navItem} onMouseEnter={() => (item.mega ? openWithIntent(item.href) : closeWithIntent())}>
                   {item.mega ? (
                     <button
                       type="button"
-                      className={cx(s.navLink, openMenu === item.label && s.navLinkActive)}
-                      aria-expanded={openMenu === item.label}
+                      className={cx(s.navLink, openMenu === item.href && s.navLinkActive)}
+                      aria-expanded={openMenu === item.href}
                       aria-controls="mega-menu"
-                      onClick={() => setOpenMenu((m) => (m === item.label ? null : item.label))}
+                      onClick={() => setOpenMenu((cur) => (cur === item.href ? null : item.href))}
                     >
                       {item.label}
                       <ChevronDown aria-hidden strokeWidth={1.5} />
@@ -138,10 +142,24 @@ export function Header() {
           </div>
 
           <div className={s.actions}>
-            <IconButton label="Search" className={s.hideMobile} onClick={() => setSearchOpen(true)}><Search aria-hidden /></IconButton>
-            <IconLink to="/account" label="Account" className={s.hideMobile}><User aria-hidden /></IconLink>
-            <IconLink to="/wishlist" label="Wishlist" count={wishlist.length} className={s.hideMobile}><Heart aria-hidden /></IconLink>
-            <IconButton label="Shopping bag" count={cartCount} className={s.bagBtn} onClick={() => setCartOpen(true)}><ShoppingBag aria-hidden /></IconButton>
+            <button
+              type="button"
+              className={s.langBtn}
+              onClick={toggleLang}
+              aria-label={isBn ? m.lang.toggleToEn : m.lang.toggleToBn}
+              title={isBn ? m.lang.toggleToEn : m.lang.toggleToBn}
+              data-lang-toggle="true"
+            >
+              <span className={s.langPill}>
+                <Languages aria-hidden />
+                <span className={s.langFull}>{m.lang.labelNext}</span>
+                <span className={s.langShort} aria-hidden>{m.lang.shortNext}</span>
+              </span>
+            </button>
+            <IconButton label={m.header.search} className={s.hideMobile} onClick={() => setSearchOpen(true)}><Search aria-hidden /></IconButton>
+            <IconLink to="/account" label={m.header.account} className={s.hideMobile}><User aria-hidden /></IconLink>
+            <IconLink to="/wishlist" label={m.header.wishlist} count={wishlist.length} className={s.hideMobile}><Heart aria-hidden /></IconLink>
+            <IconButton label={m.header.bag} count={cartCount} className={s.bagBtn} onClick={() => setCartOpen(true)}><ShoppingBag aria-hidden /></IconButton>
           </div>
         </div>
 
@@ -155,10 +173,10 @@ export function Header() {
               animate={{ clipPath: 'inset(0 0 0% 0)' }}
               exit={{ clipPath: 'inset(0 0 100% 0)' }}
               transition={{ duration: 0.55, ease: ease.inOut }}
-              onMouseEnter={() => openWithIntent(active.label)}
+              onMouseEnter={() => openWithIntent(active.href)}
             >
               <motion.div
-                key={active.label}
+                key={`${active.href}-${lang}`}
                 className={cx('container', s.megaInner)}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -169,7 +187,7 @@ export function Header() {
                     <p className={cx('t-label', s.megaGroupTitle)}>{g.title}</p>
                     <ul className={s.megaLinks}>
                       {g.links.map((l) => (
-                        <li key={l.label}><Link to={l.href} className={s.megaLink} onClick={close}>{l.label}</Link></li>
+                        <li key={l.href + l.label}><Link to={l.href} className={s.megaLink} onClick={close}>{l.label}</Link></li>
                       ))}
                     </ul>
                   </div>
@@ -178,10 +196,10 @@ export function Header() {
                   <Link to={active.mega.feature.href} className={s.megaFeature} onClick={close}>
                     <Img image={images[active.mega.feature.imageKey as keyof typeof images]} className={s.megaFeatureImg} sizes="20vw" />
                     <div className={s.megaFeatureText}>
-                      <p className="t-label" style={{ color: 'var(--text-tertiary)', margin: 0 }}>Featured</p>
+                      <p className="t-label" style={{ color: 'var(--text-tertiary)', margin: 0 }}>{m.header.featured}</p>
                       <h3 className={s.megaFeatureTitle}>{active.mega.feature.title}</h3>
                       <p>{active.mega.feature.caption}</p>
-                      <span className="link-underline">Shop now</span>
+                      <span className="link-underline">{m.header.shopNow}</span>
                     </div>
                   </Link>
                 ) : null}

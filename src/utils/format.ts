@@ -1,8 +1,19 @@
-const bdt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
+import type { Lang } from '../i18n/messages'
 
-/** Formats a BDT amount as ৳3,490 (Bangladeshi digit grouping, e.g. ৳1,25,000). */
-export function formatBDT(amount: number): string {
-  return `৳${bdt.format(Math.round(amount))}`
+const bdtEn = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
+const bdtBn = new Intl.NumberFormat('bn-BD', { maximumFractionDigits: 0 })
+
+/** Formats numbers using EN or BN digits depending on active UI language. */
+export function formatNumber(amount: number, lang: Lang = 'en', decimals = 0): string {
+  if (decimals > 0) {
+    return new Intl.NumberFormat(lang === 'bn' ? 'bn-BD' : 'en-IN', { maximumFractionDigits: decimals }).format(amount)
+  }
+  return (lang === 'bn' ? bdtBn : bdtEn).format(Math.round(amount))
+}
+
+/** Formats a BDT amount as ৳3,490 / ৳৩,৪৯০ depending on active language. */
+export function formatBDT(amount: number, lang: Lang = 'en'): string {
+  return `৳${formatNumber(amount, lang)}`
 }
 
 export function discountPercent(price: number, compareAt?: number): number | null {

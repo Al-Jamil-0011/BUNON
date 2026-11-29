@@ -1,6 +1,7 @@
 .hero {
   position: relative;
-  margin-top: calc(var(--header-height) * -1);   /* image runs under the transparent header */
+  margin-top: calc(var(--header-height) * -1);
+  /* video runs under the transparent header */
   height: calc(100svh - var(--announcement-height));
   min-height: 620px;
   max-height: 1080px;
@@ -10,25 +11,77 @@
   isolation: isolate;
 }
 
-/* ---- Background photograph ---- */
-.media { position: absolute; inset: -6% -3%; z-index: -2; }
-.media > div { position: absolute; inset: 0; }
+/* ---- Background film ---- */
+.media {
+  position: absolute;
+  inset: -2% -1%;
+  z-index: -2;
+}
+
+.media>div {
+  position: absolute;
+  inset: 0;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 35%;
+  display: block;
+}
+
 .scrim {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   /* legibility only: darkens the lower-left where the type sits */
   background:
     linear-gradient(0deg, rgb(12 20 17 / 0.72) 0%, rgb(12 20 17 / 0.25) 42%, rgb(12 20 17 / 0) 65%),
     linear-gradient(90deg, rgb(12 20 17 / 0.45) 0%, rgb(12 20 17 / 0) 55%);
 }
-.topShade { position: absolute; inset: 0 0 auto 0; height: 180px; z-index: -1; background: linear-gradient(180deg, rgb(12 20 17 / 0.4), rgb(12 20 17 / 0)); pointer-events: none; }
 
-/* ---- Loom curtain intro: warp strips lift away to reveal the photo ---- */
-.loom { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-columns: repeat(7, 1fr); pointer-events: none; }
-.strip { background: var(--color-forest-fixed); transform-origin: top; }
-.strip:nth-child(even) { background: #143229; }
+.topShade {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 180px;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(12 20 17 / 0.4), rgb(12 20 17 / 0));
+  pointer-events: none;
+}
+
+/* ---- Loom curtain intro: warp strips lift away to reveal the film ---- */
+.loom {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  pointer-events: none;
+}
+
+.strip {
+  background: var(--color-forest-fixed);
+  transform-origin: top;
+}
+
+.strip:nth-child(even) {
+  background: #143229;
+}
 
 /* ---- Thread motif ---- */
-.threads { position: absolute; left: 0; right: 0; bottom: 18%; width: 100%; height: 22%; z-index: 0; opacity: 0.55; pointer-events: none; }
+.threads {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18%;
+  width: 100%;
+  height: 22%;
+  z-index: 0;
+  opacity: 0.55;
+  pointer-events: none;
+}
 
 /* ---- Content ---- */
 .content {
@@ -39,50 +92,219 @@
   align-items: end;
   align-content: end;
   gap: var(--space-8);
-  padding-top: var(--header-height);
-  padding-bottom: clamp(var(--space-8), 7vh, var(--space-11));
+  padding-top: calc(var(--header-height) + var(--space-5));
+  padding-bottom: clamp(var(--space-7), 6vh, var(--space-10));
 }
-.kicker { display: flex; align-items: center; gap: var(--space-3); color: rgb(246 243 237 / 0.85); margin-bottom: var(--space-5); }
+.content .kicker { display: flex; align-items: center; gap: var(--space-3); color: rgb(246 243 237 / 0.85); margin-bottom: clamp(0.75rem, 1.8vh, var(--space-4)); }
 .kickerRule { width: 44px; height: 1px; background: var(--color-brass); transform-origin: left; }
-.title { margin: 0; font-size: clamp(3.1rem, 1.6rem + 5.4vw, 7.5rem); line-height: 0.96; max-width: 11.5ch; }
-.line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.content .title { margin: 0; font-size: clamp(2.45rem, min(1.2rem + 3.5vw, 7.4svh), 5rem); line-height: 1.06; max-width: none; }
+.line { display: block; overflow: hidden; white-space: nowrap; padding-bottom: 0.14em; margin-bottom: -0.02em; }
 .lineInner { display: inline-block; will-change: transform; }
-.title em { color: #e6d3b3; }
-.body { margin-top: var(--space-5); max-width: 26rem; color: rgb(246 243 237 / 0.86); }
-.ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-7); }
+.content .title em { color: #e6d3b3; }
+:global(html[lang="bn"]) .content .title {
+  font-size: clamp(2.25rem, min(1rem + 3vw, 6.8svh), 4.5rem);
+  line-height: 1.24;
+  letter-spacing: 0;
+}
+:global(html[lang="bn"]) .line {
+  padding-top: 0.08em;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.04em;
+}
+.content .body { margin-top: clamp(1.5rem, 3.2vh, 2.25rem); max-width: 26rem; color: rgb(246 243 237 / 0.86); }
+.content .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: clamp(1.4rem, 2.8vh, 2.1rem); }
 
-.aside { display: grid; justify-items: end; gap: var(--space-6); padding-bottom: var(--space-2); }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: rgb(246 243 237 / 0.85);
+  margin-bottom: clamp(0.75rem, 1.8vh, var(--space-4));
+}
+
+.kickerRule {
+  width: 44px;
+  height: 1px;
+  background: var(--color-brass);
+  transform-origin: left;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.5rem, min(1.1rem + 3.4vw, 7.6svh), 5.1rem);
+  line-height: 1.06;
+  max-width: none;
+}
+
+.line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.02em;
+}
+
+.lineInner {
+  display: inline-block;
+  will-change: transform;
+}
+
+.title em {
+  color: #e6d3b3;
+}
+
+.body {
+  margin-top: clamp(1.5rem, 3.2vh, 2.25rem);
+  max-width: 26rem;
+  color: rgb(246 243 237 / 0.86);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: clamp(1.4rem, 2.8vh, 2.1rem);
+}
+
+.aside {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-6);
+  padding-bottom: var(--space-2);
+}
+
 .look {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
-  width: 300px; padding: var(--space-4) 0; border-top: 1px solid rgb(246 243 237 / 0.35);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: 300px;
+  padding: var(--space-4) 0;
+  border-top: 1px solid rgb(246 243 237 / 0.35);
   font-size: var(--fs-small);
 }
-.lookNum { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; color: var(--color-brass); font-variant-numeric: lining-nums; }
-.lookName { display: block; font-weight: var(--fw-medium); }
-.lookPrice { display: block; color: rgb(246 243 237 / 0.72); font-size: var(--fs-caption); }
-.look svg { width: 18px; height: 18px; transition: transform var(--dur-base) var(--ease-out); }
-.look:hover svg { transform: translate(3px, -3px); }
 
-.scrollCue { position: absolute; left: 50%; bottom: var(--space-5); transform: translateX(-50%); display: grid; justify-items: center; gap: var(--space-2); color: rgb(246 243 237 / 0.75); z-index: 2; }
-.cueLine { width: 1px; height: 44px; background: rgb(246 243 237 / 0.25); position: relative; overflow: hidden; }
-.cueLine::after { content: ''; position: absolute; inset: 0; background: var(--color-ivory); animation: cue 2.4s var(--ease-in-out) infinite; }
-@keyframes cue { 0% { transform: translateY(-100%); } 55% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+.lookNum {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--color-brass);
+  font-variant-numeric: lining-nums;
+}
 
-.vertical { position: absolute; right: calc(var(--gutter) * 0.35); top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; color: rgb(246 243 237 / 0.7); z-index: 2; }
+.lookName {
+  display: block;
+  font-weight: var(--fw-medium);
+}
+
+.lookPrice {
+  display: block;
+  color: rgb(246 243 237 / 0.72);
+  font-size: var(--fs-caption);
+}
+
+.look svg {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.look:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.scrollCue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  color: rgb(246 243 237 / 0.75);
+  z-index: 2;
+}
+
+.cueLine {
+  width: 1px;
+  height: 44px;
+  background: rgb(246 243 237 / 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.cueLine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ivory);
+  animation: cue 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes cue {
+  0% {
+    transform: translateY(-100%);
+  }
+
+  55% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.vertical {
+  position: absolute;
+  right: calc(var(--gutter) * 0.35);
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  color: rgb(246 243 237 / 0.7);
+  z-index: 2;
+}
 
 @media (max-width: 1023px) {
-  .content { grid-template-columns: 1fr; gap: var(--space-6); }
-  .aside { justify-items: start; }
-  .vertical { display: none; }
-  .loom { grid-template-columns: repeat(5, 1fr); }
+  .content {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .aside {
+    justify-items: start;
+  }
+
+  .vertical {
+    display: none;
+  }
+
+  .loom {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .video {
+    object-position: 66% 28%;
+  }
 }
+
 @media (max-width: 767px) {
-  .content { padding-bottom: calc(var(--space-7) + var(--bottom-nav-height) + env(safe-area-inset-bottom)); }
+  .content {
+    padding-bottom: calc(var(--space-7) + var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  }
+
+  .video {
+    object-position: 67% 26%;
+  }
 }
+
 @media (max-width: 599px) {
   .hero { min-height: 640px; }
-  .title { font-size: clamp(2.9rem, 1.2rem + 8vw, 3.6rem); }
-  .ctas > * { flex: 1 1 auto; }
+  .content .title { font-size: clamp(2.5rem, 1.1rem + 6.2vw, 3.25rem); line-height: 1.05; }
+  :global(html[lang="bn"]) .content .title { font-size: clamp(2.25rem, 1rem + 5.6vw, 2.9rem); line-height: 1.22; }
+  .content .body { margin-top: var(--space-5); }
+  .content .ctas { margin-top: var(--space-5); }
+  .content .ctas > * { flex: 1 1 auto; }
   .look { width: 100%; }
   .scrollCue { display: none; }
   .scrim { background: linear-gradient(0deg, rgb(12 20 17 / 0.8) 0%, rgb(12 20 17 / 0.35) 55%, rgb(12 20 17 / 0.05) 80%); }

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Search, X } from 'lucide-react'
 import { newArrivals } from '../data/products'
-import { searchProducts, popularSearches } from '../utils/search'
+import { useLanguage } from '../context/LanguageContext'
+import { searchProducts } from '../utils/search'
 import { PageHeader } from '../components/common/PageHeader'
 import { ProductListing } from '../components/collection/ProductListing'
 import { ProductCard } from '../components/product/ProductCard'
@@ -11,6 +12,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import s from './SearchPage.module.css'
 
 export default function SearchPage() {
+  const { m } = useLanguage()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const [value, setValue] = useState(q)
@@ -24,7 +26,7 @@ export default function SearchPage() {
 
   const results = q ? searchProducts(q) : []
   const suggested = newArrivals().slice(0, 4)
-  usePageTitle(q ? `Search: ${q}` : 'Search')
+  usePageTitle(q ? `${m.search.label}: ${q}` : m.search.label)
 
   const syncQuery = (next: string) => {
     setValue(next)
@@ -37,7 +39,7 @@ export default function SearchPage() {
 
   return (
     <>
-      <PageHeader crumbs={[{ label: 'Search' }]} title={q ? <>Results for <em>“{q}”</em></> : 'Search'} />
+      <PageHeader crumbs={[{ label: m.search.label }]} title={q ? m.search.resultsFor(q) : m.search.label} />
       <div className="container">
         <form
           className={s.form}
@@ -48,7 +50,7 @@ export default function SearchPage() {
           }}
         >
           <Search aria-hidden />
-          <label htmlFor="search-page" className="sr-only">Search products</label>
+          <label htmlFor="search-page" className="sr-only">{m.search.searchProductsLabel}</label>
           <input
             id="search-page"
             className={s.input}
@@ -57,18 +59,18 @@ export default function SearchPage() {
             autoComplete="off"
             value={value}
             onChange={(e) => syncQuery(e.target.value)}
-            placeholder="Search Panjabi, fabrics, colours…"
+            placeholder={m.search.overlayPlaceholder}
           />
           {value ? (
-            <button type="button" className={s.clearBtn} onClick={() => syncQuery('')} aria-label="Clear search">
+            <button type="button" className={s.clearBtn} onClick={() => syncQuery('')} aria-label={m.search.clearSearch}>
               <X size={18} aria-hidden />
             </button>
           ) : null}
-          <Button type="submit" size="sm">Search</Button>
+          <Button type="submit" size="sm">{m.search.label}</Button>
         </form>
         <div className={s.terms}>
-          <span className="t-label t-subtle">Popular:</span>
-          {popularSearches.map((t) => (
+          <span className="t-label t-subtle">{m.search.popular}</span>
+          {m.search.popularTerms.map((t) => (
             <button key={t} type="button" className={s.term} onClick={() => { setValue(t); navigate(`/search?q=${encodeURIComponent(t)}`) }}>
               {t}
             </button>
@@ -77,15 +79,15 @@ export default function SearchPage() {
       </div>
       {q.trim() && results.length === 0 ? (
         <div className={`container ${s.empty}`}>
-          <h2 className="t-display-s">Nothing found for “{q}”</h2>
-          <p>Check the spelling, or try a broader term such as a fabric (linen, cotton) or a colour (ivory, black).</p>
-          <Button to="/shop" variant="secondary" arrow>Browse the collection</Button>
+          <h2 className="t-display-s">{m.search.nothingFound(q)}</h2>
+          <p>{m.search.nothingFoundTip}</p>
+          <Button to="/shop" variant="secondary" arrow>{m.search.browseCollection}</Button>
         </div>
       ) : q.trim() ? (
         <ProductListing products={results} />
       ) : (
         <div className={`container ${s.discover}`}>
-          <p className="t-label t-subtle" style={{ marginBottom: 'var(--space-5)' }}>New arrivals</p>
+          <p className="t-label t-subtle" style={{ marginBottom: 'var(--space-5)' }}>{m.search.newArrivals}</p>
           <div className={s.discoverGrid}>
             {suggested.map((p) => (
               <ProductCard key={p.id} product={p} sizes="(min-width: 1024px) 25vw, 50vw" />

@@ -1,26 +1,28 @@
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { newArrivals, products } from '../../data/products'
+import { useLanguage } from '../../context/LanguageContext'
 import { SectionHeader } from '../../components/common/SectionHeader'
-import { ProductRail } from '../../components/product/ProductRail'
+import { CinematicProductCarousel } from '../../components/product/CinematicProductCarousel'
 
 export function NewArrivals() {
-  // Newest first, then fill the rail with recent catalogue pieces.
+  const { m } = useLanguage()
+  // Newest first, then fill the cinema strip with recent catalogue pieces.
   const fresh = newArrivals()
   const rest = [...products].filter((p) => !fresh.includes(p)).sort((a, b) => b.addedAt.localeCompare(a.addedAt))
   const list = [...fresh, ...rest].slice(0, 8)
   return (
-    <section className="section" style={{ paddingTop: 0 }} aria-labelledby="new-title">
+    <section className="section" style={{ paddingTop: 0, paddingBottom: 'clamp(1.75rem, 2.5vw, 2.75rem)' }} aria-labelledby="new-title">
       <div className="container">
         <SectionHeader
           id="new-title"
-          kicker="Just in"
-          title={<>New <em>arrivals</em></>}
-          intro="Fresh pieces for the season — considered fabrics in a quiet, versatile palette."
-          action={<Link to="/collections/new-arrivals" className="link-underline">View all new arrivals <ArrowRight size={14} aria-hidden /></Link>}
+          kicker={m.home.newArrivalsKicker}
+          title={<>{m.home.newArrivalsTitlePrefix}<em>{m.home.newArrivalsTitleEm}</em></>}
+          intro={m.home.newArrivalsIntro}
+          action={<Link to="/collections/new-arrivals" className="link-underline">{m.home.newArrivalsCta} <ArrowRight size={14} aria-hidden /></Link>}
         />
-        <ProductRail products={list} label="New arrivals" />
       </div>
+      <CinematicProductCarousel products={list} label={m.home.newArrivalsCarouselLabel} />
     </section>
   )
 }

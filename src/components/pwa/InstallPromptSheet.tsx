@@ -1,4 +1,5 @@
 import { PlusSquare, Share, Smartphone } from 'lucide-react'
+import { useLanguage } from '../../context/LanguageContext'
 import { usePWA } from '../../hooks/usePWA'
 import { WovenMark } from '../brand/Wordmark'
 import { BottomSheet } from '../common/BottomSheet'
@@ -6,6 +7,7 @@ import { Button } from '../common/Button'
 import s from './InstallPromptSheet.module.css'
 
 export function InstallPromptSheet() {
+  const { m } = useLanguage()
   const {
     isStandalone,
     installSheetOpen,
@@ -24,8 +26,8 @@ export function InstallPromptSheet() {
       <BottomSheet
         open={installSheetOpen}
         onClose={dismissInstallPrompt}
-        title="Install App"
-        label="Install BUNON app"
+        title={m.pwa.installTitle}
+        label={m.pwa.installLabel}
         compact
       >
         <div className={s.content}>
@@ -35,15 +37,15 @@ export function InstallPromptSheet() {
             </div>
             <div>
               <h2 className={s.title}>BUNON</h2>
-              <p className={s.tagline}>Woven with Intention.</p>
+              <p className={s.tagline}>{m.site.tagline}</p>
             </div>
           </div>
           <p className={s.desc}>
-            Add BUNON to your home screen for full-screen browsing, instant launch, and offline access to your saved bag and wishlist.
+            {m.pwa.installDesc}
           </p>
           <div className={s.actions}>
-            <Button block onClick={acceptInstallPrompt}>Install App</Button>
-            <Button variant="secondary" block onClick={dismissInstallPrompt}>Not now</Button>
+            <Button block onClick={acceptInstallPrompt}>{m.pwa.installTitle}</Button>
+            <Button variant="secondary" block onClick={dismissInstallPrompt}>{m.pwa.notNow}</Button>
           </div>
         </div>
       </BottomSheet>
@@ -51,8 +53,8 @@ export function InstallPromptSheet() {
       <BottomSheet
         open={iosSheetOpen}
         onClose={dismissIOSSheet}
-        title="Add to Home Screen"
-        label="How to install BUNON on iOS Safari"
+        title={m.pwa.iosTitle}
+        label={m.pwa.iosLabel}
         compact
       >
         <div className={s.content}>
@@ -61,35 +63,35 @@ export function InstallPromptSheet() {
               <WovenMark />
             </div>
             <div>
-              <h2 className={s.title}>Install BUNON</h2>
-              <p className={s.tagline}>One-time setup in Safari</p>
+              <h2 className={s.title}>{m.pwa.iosHeading}</h2>
+              <p className={s.tagline}>{m.pwa.iosSubtitle}</p>
             </div>
           </div>
           <ol className={s.steps}>
             <li className={s.step}>
               <span className={s.stepIcon} aria-hidden><Share size={18} strokeWidth={1.5} /></span>
               <div>
-                <strong>Tap the Share button</strong>
-                <span>Look for the Share icon in Safari’s toolbar.</span>
+                <strong>{m.pwa.iosStep1Title}</strong>
+                <span>{m.pwa.iosStep1Desc}</span>
               </div>
             </li>
             <li className={s.step}>
               <span className={s.stepIcon} aria-hidden><PlusSquare size={18} strokeWidth={1.5} /></span>
               <div>
-                <strong>Tap “Add to Home Screen”</strong>
-                <span>BUNON opens full-screen without browser bars.</span>
+                <strong>{m.pwa.iosStep2Title}</strong>
+                <span>{m.pwa.iosStep2Desc}</span>
               </div>
             </li>
           </ol>
-          <Button block onClick={dismissIOSSheet}>Got it</Button>
+          <Button block onClick={dismissIOSSheet}>{m.pwa.gotIt}</Button>
         </div>
       </BottomSheet>
 
       <BottomSheet
         open={manualGuideOpen}
         onClose={() => setManualGuideOpen(false)}
-        title="Install App"
-        label="Install BUNON from browser menu"
+        title={m.pwa.installTitle}
+        label={m.pwa.manualLabel}
         compact
       >
         <div className={s.content}>
@@ -98,14 +100,14 @@ export function InstallPromptSheet() {
               <Smartphone size={20} strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className={s.title}>Install BUNON</h2>
-              <p className={s.tagline}>Browser menu shortcut</p>
+              <h2 className={s.title}>{m.pwa.iosHeading}</h2>
+              <p className={s.tagline}>{m.pwa.manualSubtitle}</p>
             </div>
           </div>
           <p className={s.desc}>
-            Open your browser’s menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong> to use BUNON like a standalone app.
+            {m.pwa.manualDescBefore}<strong>{m.pwa.manualDescOpt1}</strong>{m.pwa.manualDescMid}<strong>{m.pwa.manualDescOpt2}</strong>{m.pwa.manualDescAfter}
           </p>
-          <Button block onClick={() => setManualGuideOpen(false)}>Close</Button>
+          <Button block onClick={() => setManualGuideOpen(false)}>{m.common.close}</Button>
         </div>
       </BottomSheet>
     </>

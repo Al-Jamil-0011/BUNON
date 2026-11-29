@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useLanguage } from '../../context/LanguageContext'
 import type { ImageAsset } from '../../types'
 import { Img } from '../common/Img'
-import { cx } from '../../utils/format'
+import { cx, formatNumber } from '../../utils/format'
 import s from './ProductGallery.module.css'
 
 /** Desktop: thumbnails + main image with crossfade and pointer-follow zoom. Mobile: swipeable scroll-snap track. */
 export function ProductGallery({ images, name }: { images: ImageAsset[]; name: string }) {
+  const { lang, m } = useLanguage()
   const [index, setIndex] = useState(0)
   const [zoom, setZoom] = useState(false)
   const [origin, setOrigin] = useState('50% 50%')
@@ -16,9 +18,9 @@ export function ProductGallery({ images, name }: { images: ImageAsset[]; name: s
 
   return (
     <div className={s.gallery}>
-      <div className={s.thumbs} role="tablist" aria-label="Product images">
+      <div className={s.thumbs} role="tablist" aria-label={m.product.productImages}>
         {images.map((img, i) => (
-          <button key={img.src + i} type="button" role="tab" aria-selected={i === index} aria-label={`Show image ${i + 1}`} className={cx(s.thumb, i === index && s.thumbOn)} onClick={() => go(i)}>
+          <button key={img.src + i} type="button" role="tab" aria-selected={i === index} aria-label={m.product.showImageN(i + 1)} className={cx(s.thumb, i === index && s.thumbOn)} onClick={() => go(i)}>
             <Img image={img} fill sizes="80px" alt="" />
           </button>
         ))}
@@ -32,7 +34,7 @@ export function ProductGallery({ images, name }: { images: ImageAsset[]; name: s
         onKeyDown={(e) => { if (e.key === 'ArrowRight') go(index + 1); if (e.key === 'ArrowLeft') go(index - 1) }}
         role="group"
         aria-roledescription="carousel"
-        aria-label={`${name} images`}
+        aria-label={`${name} — ${m.product.productImages}`}
       >
         <AnimatePresence initial={false}>
           <motion.div key={index} className={s.slide} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
@@ -43,19 +45,19 @@ export function ProductGallery({ images, name }: { images: ImageAsset[]; name: s
         </AnimatePresence>
         {images.length > 1 ? (
           <>
-            <button type="button" className={`${s.nav} ${s.prev}`} onClick={(e) => { e.stopPropagation(); go(index - 1) }} aria-label="Previous image"><ChevronLeft aria-hidden /></button>
-            <button type="button" className={`${s.nav} ${s.next}`} onClick={(e) => { e.stopPropagation(); go(index + 1) }} aria-label="Next image"><ChevronRight aria-hidden /></button>
+            <button type="button" className={`${s.nav} ${s.prev}`} onClick={(e) => { e.stopPropagation(); go(index - 1) }} aria-label={m.product.prevImage}><ChevronLeft aria-hidden /></button>
+            <button type="button" className={`${s.nav} ${s.next}`} onClick={(e) => { e.stopPropagation(); go(index + 1) }} aria-label={m.product.nextImage}><ChevronRight aria-hidden /></button>
           </>
         ) : null}
-        <span className={s.counter} aria-live="polite">{index + 1} / {images.length}</span>
+        <span className={s.counter} aria-live="polite">{formatNumber(index + 1, lang)} / {formatNumber(images.length, lang)}</span>
       </div>
 
-      <div ref={track} className={s.mobileTrack} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} aria-label={`${name} images`}>
+      <div ref={track} className={s.mobileTrack} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} aria-label={`${name} — ${m.product.productImages}`}>
         {images.map((img, i) => <div key={img.src + i} className={s.mobileSlide}><Img image={img} fill priority={i === 0} sizes="100vw" /></div>)}
       </div>
       <div className={s.dots}>
         {images.map((_, i) => (
-          <button key={i} type="button" className={cx(s.dot, i === index && s.dotOn)} aria-label={`Image ${i + 1}`} onClick={() => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' })} />
+          <button key={i} type="button" className={cx(s.dot, i === index && s.dotOn)} aria-label={m.product.imageN(i + 1)} onClick={() => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' })} />
         ))}
       </div>
     </div>
