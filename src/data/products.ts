@@ -1,5 +1,6 @@
 import type { ColorOption, Product, Size } from '../types'
 import { productPhotos } from './images'
+import { withDerivedDiscount } from './promotions'
 
 /**
  * DEMO PRODUCT CATALOGUE.
@@ -34,13 +35,14 @@ const care = {
   jacquard: ['Dry clean recommended', 'Iron on reverse, low heat', 'Store folded in breathable cover'],
 }
 
-export const products: Product[] = [
+const rawProducts: Product[] = [
   {
     id: 'p01', slug: 'ivory-jacquard-panjabi', sku: 'BN-PJ-JQ-001',
     name: 'Ivory Jacquard Panjabi', category: 'Panjabi', categorySlug: 'panjabi',
     collectionSlugs: ['festive', 'signature', 'new-arrivals'],
     price: 5890, colors: [colors.ivory, colors.sand], sizes: ALL, unavailableSizes: ['XXL'],
     fabric: 'Jacquard', fit: 'Regular fit', badge: 'Festive Edit', isNew: true, inStock: true,
+    lowStockNote: { size: 'L', left: 3 },
     images: productPhotos.ivoryJacquard,
     shortDescription: 'A tonal woven jacquard with a soft sheen, finished with a clean band collar.',
     description: 'Cut in a tonal jacquard that catches the light without shouting, this Panjabi pairs a refined band collar with a concealed placket. Designed for evening gatherings and festive mornings alike.',
@@ -50,7 +52,9 @@ export const products: Product[] = [
     id: 'p02', slug: 'maroon-silk-blend-panjabi', sku: 'BN-PJ-SB-002',
     name: 'Maroon Silk-Blend Panjabi', category: 'Panjabi', categorySlug: 'panjabi',
     collectionSlugs: ['signature', 'festive'],
-    price: 7490, colors: [colors.maroon, colors.forest], sizes: ALL,
+    price: 6490, compareAtPrice: 7490, offerEndsAt: '2026-12-02T23:59:59+06:00',
+    lowStockNote: { size: 'L', left: 3 },
+    colors: [colors.maroon, colors.forest], sizes: ALL,
     fabric: 'Silk Blend', fit: 'Tailored fit', badge: 'Signature', inStock: true,
     images: productPhotos.maroonSilk,
     shortDescription: 'Deep maroon silk blend with tonal embroidery and a fluid drape.',
@@ -105,7 +109,8 @@ export const products: Product[] = [
     id: 'p07', slug: 'midnight-jacquard-panjabi', sku: 'BN-PJ-JQ-007',
     name: 'Midnight Jacquard Panjabi', category: 'Panjabi', categorySlug: 'panjabi',
     collectionSlugs: ['festive', 'signature'],
-    price: 6290, colors: [colors.midnight, colors.forest], sizes: ['M', 'L', 'XL', 'XXL'],
+    price: 5290, compareAtPrice: 6290, offerEndsAt: '2026-12-01T23:59:59+06:00',
+    colors: [colors.midnight, colors.forest], sizes: ['M', 'L', 'XL', 'XXL'],
     fabric: 'Jacquard', fit: 'Tailored fit', inStock: true,
     images: productPhotos.midnight,
     shortDescription: 'A deep midnight jacquard for evening occasions.',
@@ -138,7 +143,8 @@ export const products: Product[] = [
     id: 'p10', slug: 'saffron-embroidered-panjabi', sku: 'BN-PJ-SB-010',
     name: 'Saffron Embroidered Panjabi', category: 'Panjabi', categorySlug: 'panjabi',
     collectionSlugs: ['signature', 'festive', 'new-arrivals'],
-    price: 7990, colors: [colors.saffron, colors.brass], sizes: ALL,
+    price: 6790, compareAtPrice: 7990, lowStockNote: { size: 'M', left: 2 },
+    colors: [colors.saffron, colors.brass], sizes: ALL,
     fabric: 'Silk Blend', fit: 'Tailored fit', badge: 'Signature', isNew: true, inStock: true,
     images: productPhotos.saffron,
     shortDescription: 'A warm saffron silk blend with tonal embroidery.',
@@ -149,7 +155,7 @@ export const products: Product[] = [
     id: 'p11', slug: 'ink-black-panjabi', sku: 'BN-PJ-CT-011',
     name: 'Ink Black Panjabi', category: 'Panjabi', categorySlug: 'panjabi',
     collectionSlugs: ['everyday', 'new-arrivals'],
-    price: 3690, colors: [colors.ink, colors.charcoal], sizes: ALL,
+    price: 3190, compareAtPrice: 3690, colors: [colors.ink, colors.charcoal], sizes: ALL,
     fabric: 'Cotton', fit: 'Slim fit', isNew: true, badge: 'New Arrival', inStock: true,
     images: productPhotos.ink,
     shortDescription: 'Deep ink cotton with a slimmer, modern line.',
@@ -168,6 +174,8 @@ export const products: Product[] = [
     care: care.linen, addedAt: '2026-09-01',
   },
 ]
+
+export const products: Product[] = rawProducts.map(withDerivedDiscount)
 
 export const getProductBySlug = (slug: string) => products.find((p) => p.slug === slug)
 export const getProductById = (id: string) => products.find((p) => p.id === id)

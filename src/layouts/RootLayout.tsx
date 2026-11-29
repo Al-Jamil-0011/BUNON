@@ -6,6 +6,8 @@ import { Footer } from '../components/layout/Footer'
 import { CartDrawer } from '../components/cart/CartDrawer'
 import { SearchOverlay } from '../components/search/SearchOverlay'
 import { MobileBottomNav } from '../components/navigation/MobileBottomNav'
+import { FloatingChatDock } from '../components/common/FloatingChatDock'
+import { WelcomeOfferPopup } from '../components/common/WelcomeOfferPopup'
 import { Toast } from '../components/common/Toast'
 import { InstallPromptSheet } from '../components/pwa/InstallPromptSheet'
 import { UpdateToast } from '../components/pwa/UpdateToast'
@@ -39,6 +41,8 @@ export function RootLayout() {
         </AnimatePresence>
       </main>
       <Footer />
+      <WelcomeOfferPopup />
+      <FloatingChatDock />
       <MobileBottomNav />
       <CartDrawer />
       <SearchOverlay />

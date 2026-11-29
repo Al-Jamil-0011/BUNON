@@ -9,7 +9,8 @@ import { localizeColor, localizeProduct } from '../../i18n/catalog'
 import { Img } from '../common/Img'
 import { Price } from '../common/Price'
 import { Badge } from '../common/Badge'
-import { cx } from '../../utils/format'
+import { CountdownDisplay } from '../common/PromoPrimitives'
+import { cx, formatBDT, formatNumber } from '../../utils/format'
 import s from './ProductCard.module.css'
 
 type Props = { product: Product; priority?: boolean; sizes?: string }
@@ -26,6 +27,18 @@ export function ProductCard({ product, priority = false, sizes = '(min-width: 10
   const loc = localizeProduct(product, lang)
   const badge = !product.inStock ? m.common.soldOut : loc.badge
   const primaryColorName = localizeColor(product.colors[0].id, product.colors[0].name, lang)
+
+  const hasDiscount =
+    product.inStock &&
+    typeof product.compareAtPrice === 'number' &&
+    product.compareAtPrice > product.price
+  const savings = hasDiscount ? product.compareAtPrice! - product.price : 0
+  const pct =
+    hasDiscount && typeof product.discountPercent === 'number'
+      ? product.discountPercent
+      : hasDiscount
+        ? Math.round((savings / product.compareAtPrice!) * 100)
+        : 0
 
   const handleAdd = (size: Size) => {
     addToCart(product.id, product.colors[0].id, size)
@@ -48,7 +61,16 @@ export function ProductCard({ product, priority = false, sizes = '(min-width: 10
           ) : null}
         </Link>
 
-        {badge ? <Badge className={s.badge} tone={!product.inStock ? 'muted' : product.badge === 'Signature' ? 'brand' : 'default'}>{badge}</Badge> : null}
+        {pct > 0 || badge ? (
+          <div className={s.badges}>
+            {pct > 0 ? <Badge tone="accent">−{formatNumber(pct, lang)}%</Badge> : null}
+            {badge ? (
+              <Badge tone={!product.inStock ? 'muted' : product.badge === 'Signature' ? 'brand' : 'default'}>
+                {badge}
+              </Badge>
+            ) : null}
+          </div>
+        ) : null}
 
         <motion.button
           type="button"
@@ -118,7 +140,13 @@ export function ProductCard({ product, priority = false, sizes = '(min-width: 10
         <h3 className={s.name} id={`pc-${product.id}`}>
           <Link to={href}>{loc.name}</Link>
         </h3>
-        <Price price={product.price} compareAtPrice={product.compareAtPrice} />
+        <div className={s.priceRow}>
+          <Price price={product.price} compareAtPrice={product.compareAtPrice} />
+          {savings > 0 ? <span className={s.save}>{m.offers.saveAmount(formatBDT(savings, lang))}</span> : null}
+        </div>
+        {product.offerEndsAt && product.inStock ? (
+          <CountdownDisplay endsAt={product.offerEndsAt} prefix={m.offers.endsIn} compact className={s.countdown} />
+        ) : null}
       </div>
     </article>
   )

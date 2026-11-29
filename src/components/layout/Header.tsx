@@ -9,7 +9,8 @@ import { useStore } from '../../context/StoreContext'
 import { useEscape } from '../../hooks/useEscape'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { getPrimaryNav } from '../../i18n/catalog'
-import { Wordmark } from '../brand/Wordmark'
+import { BrandLogo } from '../brand/BrandLogo'
+import { BrandMark } from '../brand/BrandMark'
 import { IconButton, IconLink } from '../common/IconButton'
 import { Img } from '../common/Img'
 import { MobileNav } from '../navigation/MobileNav'
@@ -129,13 +130,13 @@ export function Header() {
           </nav>
 
           <Link to="/" className={cx(s.logo, s.logoDesktop)} aria-label="BUNON — home">
-            <Wordmark animate size="md" />
+            <BrandLogo variant={overlay ? 'white' : 'default'} height={60} className={s.desktopLogoAsset} priority decorative />
           </Link>
 
           <div className={s.mobileCenter}>
             {mobileTitle === null ? (
-              <Link to="/" className={s.logo} aria-label="BUNON — home">
-                <Wordmark animate size="sm" />
+              <Link to="/" className={cx(s.logo, s.mobileLogoLink)} aria-label="BUNON — home">
+                <BrandMark variant={overlay ? 'white' : 'default'} size="sm" priority decorative />
               </Link>
             ) : (
               <span className={s.mobileTitle}>{mobileTitle}</span>

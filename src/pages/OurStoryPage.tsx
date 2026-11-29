@@ -6,6 +6,7 @@ import { Img } from '../components/common/Img'
 import { Button } from '../components/common/Button'
 import { ImageReveal, Reveal, RevealGroup, RevealItem } from '../components/animations/Reveal'
 import { ThreadLines } from '../components/animations/ThreadLines'
+import { BrandIcon } from '../components/brand/BrandIcon'
 import { Breadcrumbs } from '../components/common/PageHeader'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { formatNumber } from '../utils/format'
@@ -37,7 +38,10 @@ export default function OurStoryPage() {
 
       <section className={`container ${s.intro}`}>
         <ThreadLines className={s.threads} tone="brass" density={4} />
-        <Reveal><p className={s.statement}>{m.home.storyStatement}</p></Reveal>
+        <Reveal>
+          <BrandIcon variant="forest" height={54} className={s.introMark} decorative />
+          <p className={s.statement}>{m.home.storyStatement}</p>
+        </Reveal>
       </section>
 
       <section className={`container ${s.chapters}`}>

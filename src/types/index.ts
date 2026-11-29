@@ -23,6 +23,39 @@ export type Fabric = 'Cotton' | 'Linen Blend' | 'Jacquard' | 'Silk Blend' | 'Kha
 
 export type ProductBadge = 'New Arrival' | 'Signature' | 'Limited' | 'Festive Edit'
 
+export type PromotionType = 'announcement' | 'popup' | 'banner' | 'collectionOffer' | 'coupon' | 'flashSale'
+
+export type Promotion = {
+  id: string
+  type: PromotionType
+  title_en: string
+  title_bn: string
+  subtitle_en: string
+  subtitle_bn: string
+  code?: string
+  discountType: 'percent' | 'flat'
+  value: number
+  minOrder?: number
+  startsAt: string
+  endsAt: string
+  image?: ImageAsset
+  ctaLabel_en: string
+  ctaLabel_bn: string
+  ctaLink: string
+  active: boolean
+  priority: number
+  targetCollection?: string
+}
+
+export type StoreSettings = {
+  freeDeliveryThreshold: number
+  deliveryInsideDhaka: number
+  deliveryOutsideDhaka: number
+  deliveryExpress: number
+  bundleMinQty: number
+  bundleDiscountPercent: number
+}
+
 export type Product = {
   id: string
   slug: string
@@ -35,6 +68,12 @@ export type Product = {
   price: number
   /** Original price in BDT — only set when a genuine markdown exists. */
   compareAtPrice?: number
+  /** Derived markdown percentage when compareAtPrice > price. */
+  discountPercent?: number
+  /** ISO end timestamp for flash / limited-time product offers. */
+  offerEndsAt?: string
+  /** Optional low-stock scarcity callout for a specific size. */
+  lowStockNote?: { size: Size; left: number }
   colors: ColorOption[]
   sizes: Size[]
   /** Sizes currently out of stock (demo inventory). */

@@ -167,7 +167,7 @@
 @media (max-width: 767px) {
   :root {
     --header-height: calc(56px + env(safe-area-inset-top));
-    --announcement-height: 0px;
+    --announcement-height: 32px;
     --bottom-nav-height: 60px;
     --mobile-nav-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
     --mobile-topbar-stuck: var(--header-height);
@@ -179,4 +179,8 @@
   :root[data-topbar='hidden'] {
     --mobile-topbar-stuck: 0px;
   }
+}
+
+:root[data-announcement='dismissed'] {
+  --announcement-height: 0px;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
@@ -6,18 +6,10 @@ import { Heart, Home, Search, Store, User } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 import { useStore } from '../../context/StoreContext'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useMobileKeyboardOpen } from '../../hooks/useMobileKeyboardOpen'
 import { ease } from '../../theme/motion'
 import { cx, formatNumber } from '../../utils/format'
 import s from './MobileBottomNav.module.css'
-
-const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'tel', 'url', 'password', 'number', ''])
-
-function isTextControl(el: Element | null): boolean {
-  if (!el) return false
-  if (el instanceof HTMLTextAreaElement) return true
-  if (el instanceof HTMLInputElement) return TEXT_INPUT_TYPES.has(el.type.toLowerCase())
-  return el instanceof HTMLElement && el.isContentEditable
-}
 
 export function MobileBottomNav() {
   const { wishlist } = useStore()
@@ -25,37 +17,7 @@ export function MobileBottomNav() {
   const { pathname } = useLocation()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const reduce = useReducedMotion()
-  const [keyboardOpen, setKeyboardOpen] = useState(false)
-
-  useEffect(() => {
-    if (!isMobile) return
-
-    const syncKeyboard = () => {
-      const vv = window.visualViewport
-      const viewportShrunk = vv ? window.innerHeight - vv.height > 140 : false
-      const activeText = isTextControl(document.activeElement)
-      setKeyboardOpen(viewportShrunk || activeText)
-    }
-
-    const onFocusIn = (e: FocusEvent) => {
-      const vv = window.visualViewport
-      const viewportShrunk = vv ? window.innerHeight - vv.height > 140 : false
-      const targetText = isTextControl(e.target as Element | null) || isTextControl(document.activeElement)
-      setKeyboardOpen(viewportShrunk || targetText)
-    }
-    const onFocusOut = () => window.setTimeout(syncKeyboard, 60)
-
-    document.addEventListener('focusin', onFocusIn)
-    document.addEventListener('focusout', onFocusOut)
-    window.visualViewport?.addEventListener('resize', syncKeyboard)
-    return () => {
-      document.removeEventListener('focusin', onFocusIn)
-      document.removeEventListener('focusout', onFocusOut)
-      window.visualViewport?.removeEventListener('resize', syncKeyboard)
-    }
-  }, [isMobile])
-
-  const effectiveKeyboardOpen = isMobile && keyboardOpen
+  const effectiveKeyboardOpen = useMobileKeyboardOpen(isMobile)
   const isCheckout = pathname.startsWith('/checkout')
   const shown = isMobile && !isCheckout && !effectiveKeyboardOpen
 

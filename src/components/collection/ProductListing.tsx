@@ -40,7 +40,7 @@ export function ProductListing({ products, emptyAction }: Props) {
     const cur = filters[key]
     update({ [key]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value] })
   }
-  const clear = () => update({ fabric: [], color: [], size: [], price: [], inStock: false })
+  const clear = () => update({ fabric: [], color: [], size: [], price: [], inStock: false, onOffer: false })
   const countFor = (_key: keyof FilterState, patch: Partial<FilterState>) => products.filter((p) => matches(p, { ...filters, ...patch })).length
 
   const chips = [
@@ -83,7 +83,10 @@ export function ProductListing({ products, emptyAction }: Props) {
         </div>
       </AccordionItem>
       <AccordionItem title={m.listing.availability} defaultOpen compact>
-        <Check label={m.listing.inStockOnly} checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} />
+        <div className={s.options}>
+          <Check label={m.listing.inStockOnly} checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} />
+          <Check label={m.offers.onOfferFilter} checked={filters.onOffer} onChange={() => update({ onOffer: !filters.onOffer })} />
+        </div>
       </AccordionItem>
     </div>
   )
@@ -101,6 +104,14 @@ export function ProductListing({ products, emptyAction }: Props) {
         <div className={s.toolLeft}>
           <button type="button" className={s.filterBtn} onClick={() => setDrawer(true)} aria-haspopup="dialog">
             <SlidersHorizontal aria-hidden /> {m.listing.filter}{n ? ` (${formatNumber(n, lang)})` : ''}
+          </button>
+          <button
+            type="button"
+            aria-pressed={filters.onOffer}
+            className={cx(s.offerPill, filters.onOffer && s.offerPillOn)}
+            onClick={() => update({ onOffer: !filters.onOffer })}
+          >
+            {m.offers.onOfferFilter}
           </button>
           <span className={s.count} aria-live="polite">{m.listing.productCount(results.length)}</span>
         </div>
@@ -126,12 +137,13 @@ export function ProductListing({ products, emptyAction }: Props) {
         </aside>
 
         <div>
-          {chips.length ? (
+          {chips.length || filters.inStock || filters.onOffer ? (
             <div className={s.chips}>
               {chips.map((c) => (
                 <button key={c.key + c.v} type="button" className={s.chip} onClick={() => toggle(c.key, c.v)} aria-label={m.listing.removeFilter(c.label)}>{c.label} <X aria-hidden /></button>
               ))}
               {filters.inStock ? <button type="button" className={s.chip} onClick={() => update({ inStock: false })}>{m.listing.inStock} <X aria-hidden /></button> : null}
+              {filters.onOffer ? <button type="button" className={s.chip} onClick={() => update({ onOffer: false })}>{m.offers.onOfferFilter} <X aria-hidden /></button> : null}
               <button type="button" className={s.clear} onClick={clear}>{m.listing.clearAll}</button>
             </div>
           ) : null}

@@ -173,6 +173,7 @@ export const bnPriceRangeLabels: Record<string, string> = {
 export const bnSortLabels: Record<string, string> = {
   featured: 'বাছাইকৃত',
   newest: 'সর্বশেষ',
+  'discount-desc': 'ছাড়: বেশি থেকে কম',
   'price-asc': 'দাম: কম থেকে বেশি',
   'price-desc': 'দাম: বেশি থেকে কম',
 }
@@ -316,6 +317,7 @@ export function getFooterNav(lang: Lang, base: NavGroup[]): NavGroup[] {
         { label: 'নতুন আগমন', href: '/collections/new-arrivals' },
         { label: 'পাঞ্জাবি', href: '/shop/panjabi' },
         { label: 'সংগ্রহসমূহ', href: '/collections' },
+        { label: 'অফারসমূহ', href: '/offers' },
         { label: 'উইশলিস্ট', href: '/wishlist' },
       ],
     },

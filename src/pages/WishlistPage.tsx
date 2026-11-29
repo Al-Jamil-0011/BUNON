@@ -6,7 +6,7 @@ import { localizeProduct } from '../i18n/catalog'
 import { PageHeader } from '../components/common/PageHeader'
 import { ProductCard } from '../components/product/ProductCard'
 import { Button } from '../components/common/Button'
-import { WovenMark } from '../components/brand/Wordmark'
+import { BrandIcon } from '../components/brand/BrandIcon'
 import { usePageTitle } from '../hooks/usePageTitle'
 import s from './WishlistPage.module.css'
 
@@ -22,7 +22,7 @@ export default function WishlistPage() {
       <div className="container" style={{ paddingBottom: 'var(--section-y)' }}>
         {items.length === 0 ? (
           <div className={s.empty}>
-            <WovenMark animate />
+            <BrandIcon variant="forest" height={60} animate decorative />
             <h2 className="t-display-s">{m.wishlist.emptyTitle}</h2>
             <p>{m.wishlist.emptyBody}</p>
             <Button to="/shop" arrow>{m.wishlist.emptyCta}</Button>

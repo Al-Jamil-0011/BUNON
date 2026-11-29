@@ -1,0 +1,57 @@
+.wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.img {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.markLockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  line-height: 1;
+  user-select: none;
+  vertical-align: middle;
+}
+
+.markWord {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.28em;
+  margin-right: -0.28em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.markSm .markWord {
+  font-size: 0.9375rem;
+}
+
+.markMd .markWord {
+  font-size: 1.125rem;
+}
+
+.toneDefault {
+  color: var(--color-forest-fixed);
+}
+
+.toneWhite {
+  color: var(--color-white);
+}
+
+.toneInk {
+  color: var(--color-ink);
+}

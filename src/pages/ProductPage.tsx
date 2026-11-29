@@ -9,6 +9,7 @@ import { deliveryInfo, sizeChart } from '../data/sizeGuide'
 import { useLanguage } from '../context/LanguageContext'
 import { useStore } from '../context/StoreContext'
 import { usePWA } from '../hooks/usePWA'
+import { usePromotions, getLocalizedPromotionCopy } from '../hooks/usePromotions'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -20,6 +21,7 @@ import { SectionHeader } from '../components/common/SectionHeader'
 import { Price } from '../components/common/Price'
 import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
+import { CodeChip, CountdownDisplay } from '../components/common/PromoPrimitives'
 import { QuantityStepper } from '../components/common/QuantityStepper'
 import { AccordionItem } from '../components/common/Accordion'
 import { Modal } from '../components/common/Modal'
@@ -34,9 +36,11 @@ export default function ProductPage() {
   const { lang, m } = useLanguage()
   const { slug = '' } = useParams()
   const product = getProductBySlug(slug)
-  const { addToCart, toggleWishlist, isWishlisted, setCartOpen, notify } = useStore()
+  const { addToCart, toggleWishlist, isWishlisted, setCartOpen, applyCoupon, notify } = useStore()
   const { trackProductView } = usePWA()
+  const { codeOffers } = usePromotions()
   const isMobile = useMediaQuery('(max-width: 767px)')
+  const isCompactBar = useMediaQuery('(max-width: 1023px)')
 
   const [prevProductId, setPrevProductId] = useState(product?.id)
   const [color, setColor] = useState(product?.colors[0].id ?? '')
@@ -65,11 +69,11 @@ export default function ProductPage() {
 
   useEffect(() => {
     const root = document.documentElement
-    root.style.setProperty('--mobile-product-bar-offset', isMobile && product ? '72px' : '0px')
+    root.style.setProperty('--mobile-product-bar-offset', isCompactBar && product ? '72px' : '0px')
     return () => {
       root.style.setProperty('--mobile-product-bar-offset', '0px')
     }
-  }, [isMobile, product])
+  }, [isCompactBar, product])
 
   const related = useMemo(() => {
     if (!product) return []
@@ -86,6 +90,11 @@ export default function ProductPage() {
   const selectedColor = product.colors.find((c) => c.id === color)
   const colorName = selectedColor ? localizeColor(selectedColor.id, selectedColor.name, lang) : ''
   const localizedDelivery = lang === 'bn' ? bnDeliveryInfo : deliveryInfo
+  const savings =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? product.compareAtPrice - product.price
+      : 0
+  const applicableCodes = codeOffers.slice(0, 2)
 
   const commitAdd = (chosenSize: Size) => {
     setAdding(true)
@@ -125,8 +134,11 @@ export default function ProductPage() {
         <ProductGallery images={gallery} name={loc.name} />
 
         <motion.div className={s.info} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-          {loc.badge || !product.inStock ? (
+          {loc.badge || product.discountPercent || !product.inStock ? (
             <div className={s.badges}>
+              {product.inStock && product.discountPercent ? (
+                <Badge tone="accent">−{formatNumber(product.discountPercent, lang)}%</Badge>
+              ) : null}
               {loc.badge ? <Badge tone={product.badge === 'Signature' ? 'brand' : 'muted'}>{loc.badge}</Badge> : null}
               {!product.inStock ? <Badge tone="muted">{m.common.soldOut}</Badge> : null}
             </div>
@@ -135,7 +147,13 @@ export default function ProductPage() {
             <h1 className={s.title}>{loc.name}</h1>
             <p className={s.sku}>{m.product.sku} {product.sku} · {loc.fabric} · {loc.fit}</p>
           </div>
-          <Price price={product.price} compareAtPrice={product.compareAtPrice} size="lg" showPercent />
+          <div className={s.priceBlock}>
+            <Price price={product.price} compareAtPrice={product.compareAtPrice} size="lg" showPercent />
+            {savings > 0 ? <span className={s.savingsPill}>{m.offers.saveAmount(formatBDT(savings, lang))}</span> : null}
+            {product.offerEndsAt && product.inStock ? (
+              <CountdownDisplay endsAt={product.offerEndsAt} prefix={m.offers.endsIn} className={s.pdpCountdown} />
+            ) : null}
+          </div>
           <p className={s.short}>{loc.shortDescription}</p>
 
           <div>
@@ -162,10 +180,43 @@ export default function ProductPage() {
             {sizeError ? <p id="size-error" className={s.sizeError} role="alert">{m.product.chooseSizeError}</p> : null}
           </div>
 
-          <p className={s.stock}>
-            <span className={cx(s.stockDot, !product.inStock && s.stockOut)} aria-hidden />
-            {product.inStock ? (unavailable.size ? m.product.inStockExcept([...unavailable].join(', ')) : m.product.inStock) : m.product.currentlySoldOut}
-          </p>
+          <div className={s.stockWrap}>
+            <p className={s.stock}>
+              <span className={cx(s.stockDot, !product.inStock && s.stockOut)} aria-hidden />
+              {product.inStock ? (unavailable.size ? m.product.inStockExcept([...unavailable].join(', ')) : m.product.inStock) : m.product.currentlySoldOut}
+            </p>
+            {product.inStock && product.lowStockNote ? (
+              <p className={s.lowStock}>
+                <span className={s.lowStockDot} aria-hidden />
+                {m.offers.pdpLowStock(product.lowStockNote.size, product.lowStockNote.left)}
+              </p>
+            ) : null}
+          </div>
+
+          <div className={s.offerBox}>
+            <p className={`t-label ${s.offerBoxTitle}`}>{m.offers.pdpOfferBoxTitle}</p>
+            <ul className={s.offerList}>
+              <li>{m.offers.pdpBundleRule}</li>
+              <li>{m.offers.pdpFreeShipRule}</li>
+              {applicableCodes.map((promo) => {
+                const copy = getLocalizedPromotionCopy(promo, lang)
+                return (
+                  <li key={promo.id} className={s.offerCodeItem}>
+                    <span>{copy.title}</span>
+                    {promo.code ? (
+                      <CodeChip
+                        code={promo.code}
+                        onCopied={(code) => {
+                          applyCoupon(code)
+                          notify(m.offers.copied)
+                        }}
+                      />
+                    ) : null}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
 
           <div className={s.buy}>
             <QuantityStepper value={qty} onChange={setQty} />

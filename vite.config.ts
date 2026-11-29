@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/*.png', 'media/hero-poster.jpg', 'offline.html'],
+      includeAssets: ['favicon.svg', 'brand/bunon-favicon.png', 'brand/bunon-og.png', 'apple-touch-icon.png', 'icons/*.png', 'media/hero-poster.jpg', 'offline.html'],
       manifest: {
         name: 'BUNON — Woven with Intention',
         short_name: 'BUNON',
@@ -44,7 +44,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png', 'apple-touch-icon.png'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png', 'brand/*.png', 'apple-touch-icon.png'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/robots\.txt$/, /^\/media\/.*\.mp4$/],
         cleanupOutdatedCaches: true,

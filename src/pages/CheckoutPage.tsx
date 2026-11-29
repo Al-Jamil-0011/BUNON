@@ -9,7 +9,7 @@ import { PageHeader } from '../components/common/PageHeader'
 import { OrderSummary } from '../components/cart/OrderSummary'
 import { Button } from '../components/common/Button'
 import { TextField, TextArea, SelectField } from '../components/forms/Field'
-import { WovenMark } from '../components/brand/Wordmark'
+import { BrandIcon } from '../components/brand/BrandIcon'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { ease } from '../theme/motion'
 import { cx, formatBDT, formatNumber } from '../utils/format'
@@ -64,7 +64,7 @@ export default function CheckoutPage() {
   if (stage === 'done') {
     return (
       <div ref={topRef} className={`container ${s.done}`}>
-        <WovenMark animate />
+        <BrandIcon variant="forest" height={60} animate decorative />
         <p className="t-label t-subtle">{m.checkout.doneKicker}</p>
         <h1 className="t-display-m">{m.checkout.doneTitle(form.name.split(' ')[0])}</h1>
         <p>{m.checkout.doneBodyBeforeRef} <span className={s.ref}>{reference}</span>.</p>
@@ -76,6 +76,7 @@ export default function CheckoutPage() {
   if (!cart.length) {
     return (
       <div className={`container ${s.done}`}>
+        <BrandIcon variant="forest" height={58} animate decorative />
         <h1 className="t-display-m">{m.checkout.emptyTitle}</h1>
         <p>{m.checkout.emptyBody}</p>
         <Button to="/shop" arrow>{m.cart.exploreCollection}</Button>

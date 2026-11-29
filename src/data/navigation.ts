@@ -67,6 +67,7 @@ export const footerNav: NavGroup[] = [
       { label: 'New Arrivals', href: '/collections/new-arrivals' },
       { label: 'Panjabi', href: '/shop/panjabi' },
       { label: 'Collections', href: '/collections' },
+      { label: 'Offers', href: '/offers' },
       { label: 'Wishlist', href: '/wishlist' },
     ],
   },

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
-import { WovenMark } from '../../components/brand/Wordmark'
+import { BrandIcon } from '../../components/brand/BrandIcon'
 import { Reveal } from '../../components/animations/Reveal'
 import s from './Newsletter.module.css'
 
@@ -25,7 +25,7 @@ export function Newsletter() {
     <section className={`surface-white ${s.section}`} aria-labelledby="newsletter-title">
       <div className="container">
         <Reveal className={s.inner}>
-          <WovenMark className={s.mark} />
+          <BrandIcon variant="forest" height={56} className={s.mark} decorative />
           <h2 id="newsletter-title" className="t-display-m">{m.home.newsletterTitle}</h2>
           <p className={`t-body-l ${s.body}`}>{m.home.newsletterBody}</p>
           <AnimatePresence mode="wait">

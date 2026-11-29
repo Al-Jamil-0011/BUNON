@@ -12,4 +12,5 @@
   white-space: nowrap;
 }
 .brand { background: var(--color-forest-fixed); color: var(--color-ivory); }
+.accent { background: var(--color-forest-fixed); color: var(--color-brass); border: 1px solid rgb(181 154 112 / 0.48); }
 .muted { background: var(--color-stone); color: var(--color-ink-80); }

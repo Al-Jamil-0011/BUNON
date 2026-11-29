@@ -7,7 +7,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import { usePWA } from '../../hooks/usePWA'
 import { getPrimaryNav } from '../../i18n/catalog'
 import { Drawer } from '../common/Drawer'
-import { Wordmark } from '../brand/Wordmark'
+import { BrandLogo } from '../brand/BrandLogo'
 import { ease } from '../../theme/motion'
 import { cx } from '../../utils/format'
 import s from './MobileNav.module.css'
@@ -25,7 +25,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
       side="left"
       label={m.header.menuTitle}
       title={m.header.menuTitle}
-      headStart={<Wordmark size="sm" />}
+      headStart={<BrandLogo variant="default" height={42} decorative />}
       footer={
         <div className={s.foot}>
           <span className={s.tagline}>{m.site.tagline}</span>

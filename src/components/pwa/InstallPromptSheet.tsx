@@ -1,7 +1,7 @@
 import { PlusSquare, Share, Smartphone } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 import { usePWA } from '../../hooks/usePWA'
-import { WovenMark } from '../brand/Wordmark'
+import { BrandIcon } from '../brand/BrandIcon'
 import { BottomSheet } from '../common/BottomSheet'
 import { Button } from '../common/Button'
 import s from './InstallPromptSheet.module.css'
@@ -33,7 +33,7 @@ export function InstallPromptSheet() {
         <div className={s.content}>
           <div className={s.brandRow}>
             <div className={s.iconTile} aria-hidden>
-              <WovenMark />
+              <BrandIcon variant="white" height={34} decorative />
             </div>
             <div>
               <h2 className={s.title}>BUNON</h2>
@@ -60,7 +60,7 @@ export function InstallPromptSheet() {
         <div className={s.content}>
           <div className={s.brandRow}>
             <div className={s.iconTile} aria-hidden>
-              <WovenMark />
+              <BrandIcon variant="white" height={34} decorative />
             </div>
             <div>
               <h2 className={s.title}>{m.pwa.iosHeading}</h2>

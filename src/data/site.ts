@@ -56,6 +56,13 @@ export const site = {
     email: 'hello@bunon.example',
     phone: '+880 1X00-000000',
     address: 'Dhaka, Bangladesh',
+    chat: {
+      /** Digits with country code when ready, e.g. '88017XXXXXXXX' (leave empty while placeholder). */
+      whatsappNumber: '',
+      whatsappPrefill: 'Hello BUNON, I would like some help.',
+      /** Facebook Page username/ID or full m.me URL when ready (leave empty while placeholder). */
+      messengerUsername: '',
+    },
   },
   social: [
     { label: 'Instagram', href: 'https://instagram.com' },

@@ -1,7 +1,7 @@
 import { WifiOff } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 import { usePWA } from '../../hooks/usePWA'
-import { WovenMark } from '../brand/Wordmark'
+import { BrandIcon } from '../brand/BrandIcon'
 import { Button } from '../common/Button'
 
 /** Branded route fallback when a page fails to load (e.g. uncached lazy chunk offline). */
@@ -20,7 +20,7 @@ export function RouteErrorFallback() {
       }}
     >
       <div style={{ display: 'grid', justifyItems: 'center', gap: 'var(--space-5)', maxWidth: '30rem' }}>
-        {isOnline ? <WovenMark animate /> : <WifiOff size={28} strokeWidth={1.4} color="var(--color-forest)" aria-hidden />}
+        {isOnline ? <BrandIcon variant="forest" height={58} animate decorative /> : <WifiOff size={28} strokeWidth={1.4} color="var(--color-forest)" aria-hidden />}
         <p className="t-label t-subtle">{isOnline ? m.pwa.connIssueTag : m.pwa.offlineTag}</p>
         <h1 className="t-display-m">{isOnline ? m.pwa.connHeading : m.pwa.offlineHeading}</h1>
         <p className="t-muted">

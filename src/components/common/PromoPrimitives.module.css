@@ -1,0 +1,124 @@
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: var(--fs-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.countdownPrefix {
+  color: var(--color-brass);
+  font-weight: var(--fw-semibold);
+}
+
+.countdownUnits {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.unit {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 2.35ch;
+  justify-content: center;
+}
+
+.unitNum {
+  font-weight: var(--fw-semibold);
+}
+
+.unitSuffix {
+  font-size: 0.9em;
+  opacity: 0.72;
+  margin-left: 1px;
+}
+
+.sep {
+  opacity: 0.45;
+}
+
+.codeChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border: 1px dashed var(--color-brass);
+  padding: 6px 12px;
+  min-height: 36px;
+  background: transparent;
+  color: inherit;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.codeChip:hover {
+  background: rgb(181 154 112 / 0.12);
+}
+
+.codeValue {
+  font-family: var(--font-sans);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.codeAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brass);
+}
+
+.codeAction svg {
+  width: 13px;
+  height: 13px;
+}
+
+.meterWrap {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.meterText {
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.meterDone {
+  color: var(--color-forest);
+  font-weight: var(--fw-medium);
+}
+
+.meterTrack {
+  height: 3px;
+  background: var(--color-stone);
+  overflow: hidden;
+  width: 100%;
+}
+
+.meterFill {
+  height: 100%;
+  background: var(--color-brass);
+  transform-origin: left;
+  transition: transform 0.55s var(--ease-out);
+}
+
+.meterFillComplete {
+  background: var(--color-forest);
+}

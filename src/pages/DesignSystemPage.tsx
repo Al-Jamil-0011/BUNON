@@ -2,7 +2,8 @@ import { products } from '../data/products'
 import { Button } from '../components/common/Button'
 import { Badge } from '../components/common/Badge'
 import { Price } from '../components/common/Price'
-import { Wordmark } from '../components/brand/Wordmark'
+import { BrandIcon } from '../components/brand/BrandIcon'
+import { BrandLogo } from '../components/brand/BrandLogo'
 import { ProductCard } from '../components/product/ProductCard'
 import { QuantityStepper } from '../components/common/QuantityStepper'
 import { useState } from 'react'
@@ -37,9 +38,21 @@ export default function DesignSystemPage() {
 
       <section className={s.block}>
         <h2 className={`t-label ${s.blockTitle}`}>Identity</h2>
-        <div className={s.row} style={{ gap: 48 }}>
-          <Wordmark size="lg" animate />
-          <span className="t-display-s" style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Woven with Intention.</span>
+        <div style={{ display: 'grid', gap: 28 }}>
+          <div className={s.row} style={{ gap: 40, alignItems: 'center' }}>
+            <BrandLogo variant="default" height={78} animate />
+            <BrandIcon variant="forest" height={68} />
+            <span className="t-display-s" style={{ fontStyle: 'italic', color: 'var(--color-forest)' }}>Woven with Intention.</span>
+          </div>
+          <div className={s.row} style={{ gap: 36, alignItems: 'center' }}>
+            <BrandLogo variant="forest" height={54} />
+            <BrandLogo variant="ink" height={54} />
+            <BrandIcon variant="ink" height={56} />
+          </div>
+          <div className={`${s.row} ${s.dark}`} style={{ gap: 40, alignItems: 'center' }}>
+            <BrandLogo variant="white" height={60} />
+            <BrandIcon variant="white" height={58} />
+          </div>
         </div>
       </section>
 

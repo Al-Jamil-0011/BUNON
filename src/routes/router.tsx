@@ -20,6 +20,7 @@ const OurStoryPage = lazy(() => import('../pages/OurStoryPage'))
 const ContactPage = lazy(() => import('../pages/ContactPage'))
 const FaqPage = lazy(() => import('../pages/FaqPage'))
 const PolicyPage = lazy(() => import('../pages/PolicyPage'))
+const OffersPage = lazy(() => import('../pages/OffersPage'))
 const DesignSystemPage = lazy(() => import('../pages/DesignSystemPage'))
 
 const page = (C: ComponentType, props?: object): ReactNode => (
@@ -39,6 +40,7 @@ export const router = createRouter([
       { path: 'shop/:category', element: page(ShopPage) },
       { path: 'collections', element: page(CollectionsPage) },
       { path: 'collections/:slug', element: page(CollectionPage) },
+      { path: 'offers', element: page(OffersPage) },
       { path: 'product/:slug', element: page(ProductPage) },
       { path: 'search', element: page(SearchPage) },
       { path: 'wishlist', element: page(WishlistPage) },

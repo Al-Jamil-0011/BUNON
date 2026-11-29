@@ -1,15 +1,98 @@
 .bar {
   position: relative;
   height: var(--announcement-height);
-  background: var(--color-forest);
+  background: var(--color-forest-fixed);
   color: var(--color-ivory);
   overflow: hidden;
-  font-size: var(--fs-caption);
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgb(181 154 112 / 0.24);
 }
-.inner { height: 100%; display: grid; place-items: center; }
-.msg { grid-area: 1 / 1; white-space: nowrap; }
-.msg::before, .msg::after { content: '—'; color: var(--color-brass); margin: 0 0.8em; opacity: 0.9; }
+
+.inner {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  align-items: center;
+  padding-inline: clamp(10px, 2vw, 24px);
+}
+
+.stage {
+  grid-column: 2;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.msg {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.link:hover {
+  opacity: 0.82;
+}
+
+.link::before,
+.link::after {
+  content: '—';
+  color: var(--color-brass);
+  margin: 0 0.75em;
+  opacity: 0.9;
+}
+
+.dismiss {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: rgb(246 243 237 / 0.72);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.dismiss:hover {
+  color: var(--color-ivory);
+}
+
+.dismiss svg {
+  width: 13px;
+  height: 13px;
+}
+
 @media (max-width: 767px) {
-  .bar { display: none; }
+  .bar {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+
+  .inner {
+    grid-template-columns: 24px minmax(0, 1fr) 28px;
+    padding-inline: 8px;
+  }
+
+  .link::before,
+  .link::after {
+    margin: 0 0.45em;
+  }
 }

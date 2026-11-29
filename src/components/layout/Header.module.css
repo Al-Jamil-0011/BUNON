@@ -23,7 +23,9 @@
   align-items: center;
   gap: var(--space-5);
 }
-.logo { justify-self: center; display: inline-flex; padding: var(--space-2); }
+.logo { justify-self: center; display: inline-flex; align-items: center; padding: 4px var(--space-2); }
+.desktopLogoAsset img { transition: opacity var(--dur-fast) var(--ease-out); }
+.mobileLogoLink { padding: 4px 6px; }
 .mobileCenter { display: none; justify-self: center; align-items: center; min-width: 0; max-width: 100%; }
 .mobileTitle {
   font-size: var(--fs-body-s);
@@ -123,6 +125,7 @@
   .nav { display: none; }
   .tabletLeft { display: flex; }
   .row { grid-template-columns: 1fr auto 1fr; gap: var(--space-2); }
+  .desktopLogoAsset img { height: 50px !important; width: auto !important; }
   .hideMobile { display: none !important; }
 }
 

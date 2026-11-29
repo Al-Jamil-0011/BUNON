@@ -216,7 +216,7 @@
   display: grid;
   justify-items: end;
   gap: var(--space-6);
-  padding-bottom: var(--space-2);
+  padding-bottom: 84px;
 }
 
 .look {
@@ -337,6 +337,15 @@
 @media (max-width: 767px) {
   .content {
     padding-bottom: calc(var(--space-7) + var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  }
+
+  .aside {
+    max-width: calc(100% - 108px);
+    padding-bottom: 0;
+  }
+
+  .look {
+    width: 100%;
   }
 
   .video {

@@ -3,7 +3,7 @@ import { footerNav } from '../../data/navigation'
 import { site } from '../../data/site'
 import { useLanguage } from '../../context/LanguageContext'
 import { getFooterNav } from '../../i18n/catalog'
-import { Wordmark } from '../brand/Wordmark'
+import { BrandLogo } from '../brand/BrandLogo'
 import { ThreadLines } from '../animations/ThreadLines'
 import { Reveal } from '../animations/Reveal'
 import s from './Footer.module.css'
@@ -17,7 +17,9 @@ export function Footer() {
       <div className="container">
         <div className={s.top}>
           <div className={s.brand}>
-            <Wordmark size="md" />
+            <Link to="/" className={s.brandLink} aria-label="BUNON — home">
+              <BrandLogo variant="white" height={64} decorative />
+            </Link>
             <p className={s.statement}>
               {m.footer.statementPrefix}
               <em>{m.footer.statementEm}</em>
@@ -42,10 +44,10 @@ export function Footer() {
         </div>
 
         <Reveal className={s.giant} y={40}>
-          <svg className={s.giantSvg} viewBox="0 0 1000 178" role="img" aria-label="BUNON">
-            <text x="500" y="152" textAnchor="middle" fontSize="196" fill="currentColor">BUNON</text>
-          </svg>
           <ThreadLines className={s.giantThreads} tone="brass" density={3} />
+          <div className={s.giantLogoWrap}>
+            <BrandLogo variant="white" className={s.giantLogo} width="min(520px, 78vw)" height="auto" alt="BUNON" />
+          </div>
         </Reveal>
 
         <div className={s.bottom}>

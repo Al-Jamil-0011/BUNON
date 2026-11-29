@@ -1,13 +1,20 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import type { CartLine, Size } from '../types'
 import { getProductById } from '../data/products'
+import { storeSettings } from '../data/promotions'
+import { computeBundleDiscount, evaluateCouponCode, type CouponEvaluation } from '../hooks/usePromotions'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { triggerHaptic } from '../utils/pwa'
 
-/** Demo-only commerce rules — replace with backend values later. */
-export const DELIVERY = { insideDhaka: 80, outsideDhaka: 150, express: 200, freeThreshold: 6000 }
+/** Delivery & threshold settings synced from storeSettings (dashboard-ready). */
+export const DELIVERY = {
+  insideDhaka: storeSettings.deliveryInsideDhaka,
+  outsideDhaka: storeSettings.deliveryOutsideDhaka,
+  express: storeSettings.deliveryExpress,
+  freeThreshold: storeSettings.freeDeliveryThreshold,
+}
 
-/** Demo delivery calculation. */
+/** Delivery calculation using dashboard store settings. */
 export function deliveryCharge(subtotal: number, district: string, method: 'standard' | 'express'): number {
   if (subtotal === 0) return 0
   if (method === 'express') return DELIVERY.express
@@ -15,7 +22,7 @@ export function deliveryCharge(subtotal: number, district: string, method: 'stan
   return district === 'Dhaka' ? DELIVERY.insideDhaka : DELIVERY.outsideDhaka
 }
 
-/** Discount = sum of genuine markdowns in the cart (compareAt − price). */
+/** Product-level markdown savings (compareAtPrice − price). */
 export function cartSavings(lines: CartLine[]): number {
   return lines.reduce((sum, l) => {
     const p = getProductById(l.productId)
@@ -29,6 +36,14 @@ type StoreValue = {
   cart: CartLine[]
   cartCount: number
   subtotal: number
+  bundleDiscount: number
+  couponCode: string
+  couponEvaluation: CouponEvaluation | null
+  couponDiscount: number
+  totalDiscount: number
+  discountedSubtotal: number
+  applyCoupon: (code: string) => CouponEvaluation
+  removeCoupon: () => void
   addToCart: (productId: string, color: string, size: Size, quantity?: number) => void
   updateQuantity: (key: string, quantity: number) => void
   removeFromCart: (key: string) => void
@@ -52,6 +67,7 @@ const StoreContext = createContext<StoreValue | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useLocalStorage<CartLine[]>('bunon.cart.v1', [])
   const [wishlist, setWishlist] = useLocalStorage<string[]>('bunon.wishlist.v1', [])
+  const [couponCode, setCouponCode] = useLocalStorage<string>('bunon.coupon.v1', '')
   const [cartOpen, setCartOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [overlayCount, setOverlayCount] = useState(0)
@@ -81,29 +97,90 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [setCart])
 
   const removeFromCart = useCallback((key: string) => setCart((prev) => prev.filter((l) => l.key !== key)), [setCart])
-  const clearCart = useCallback(() => setCart([]), [setCart])
+  const clearCart = useCallback(() => {
+    setCart([])
+    setCouponCode('')
+  }, [setCart, setCouponCode])
 
   const toggleWishlist = useCallback((productId: string) => {
     setWishlist((prev) => (prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]))
   }, [setWishlist])
 
+  const validCart = useMemo(() => cart.filter((l) => getProductById(l.productId)), [cart])
+  const cartCount = useMemo(() => validCart.reduce((n, l) => n + l.quantity, 0), [validCart])
+  const subtotal = useMemo(
+    () => validCart.reduce((sum, l) => sum + (getProductById(l.productId)?.price ?? 0) * l.quantity, 0),
+    [validCart],
+  )
+
+  const applyCoupon = useCallback((rawCode: string): CouponEvaluation => {
+    const res = evaluateCouponCode(rawCode, subtotal)
+    if (res.ok) setCouponCode(res.code)
+    return res
+  }, [subtotal, setCouponCode])
+
+  const removeCoupon = useCallback(() => setCouponCode(''), [setCouponCode])
+
   const value = useMemo<StoreValue>(() => {
-    const validCart = cart.filter((l) => getProductById(l.productId))
+    const bundleDiscount = computeBundleDiscount(cartCount, subtotal)
+    const couponEvaluation = couponCode.trim() ? evaluateCouponCode(couponCode, subtotal) : null
+    const couponDiscount = couponEvaluation?.ok
+      ? Math.min(Math.max(0, subtotal - bundleDiscount), couponEvaluation.discountAmount)
+      : 0
+    const markdownSavings = cartSavings(validCart)
+    const totalDiscount = markdownSavings + bundleDiscount + couponDiscount
+    const discountedSubtotal = Math.max(0, subtotal - bundleDiscount - couponDiscount)
+
     return {
       cart: validCart,
-      cartCount: validCart.reduce((n, l) => n + l.quantity, 0),
-      subtotal: validCart.reduce((sum, l) => sum + (getProductById(l.productId)?.price ?? 0) * l.quantity, 0),
-      addToCart, updateQuantity, removeFromCart, clearCart,
+      cartCount,
+      subtotal,
+      bundleDiscount,
+      couponCode,
+      couponEvaluation,
+      couponDiscount,
+      totalDiscount,
+      discountedSubtotal,
+      applyCoupon,
+      removeCoupon,
+      addToCart,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
       wishlist,
       isWishlisted: (id) => wishlist.includes(id),
       toggleWishlist,
-      cartOpen, setCartOpen, searchOpen, setSearchOpen,
+      cartOpen,
+      setCartOpen,
+      searchOpen,
+      setSearchOpen,
       hasOpenOverlay: cartOpen || searchOpen || overlayCount > 0,
       pushOverlay,
       popOverlay,
-      toast, notify,
+      toast,
+      notify,
     }
-  }, [cart, wishlist, cartOpen, searchOpen, overlayCount, pushOverlay, popOverlay, toast, addToCart, updateQuantity, removeFromCart, clearCart, toggleWishlist, notify])
+  }, [
+    validCart,
+    cartCount,
+    subtotal,
+    couponCode,
+    applyCoupon,
+    removeCoupon,
+    wishlist,
+    cartOpen,
+    searchOpen,
+    overlayCount,
+    pushOverlay,
+    popOverlay,
+    toast,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    toggleWishlist,
+    notify,
+  ])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
