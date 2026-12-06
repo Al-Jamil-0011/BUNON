@@ -59,7 +59,7 @@
 [data-surface='brand'] {
   --text-primary: var(--color-ivory);
   --text-secondary: var(--text-on-brand-muted);
-  --text-tertiary: rgb(246 243 237 / 0.62);
+  --text-tertiary: rgb(246 243 237 / 0.76);
   --border-default: var(--border-on-brand);
   --border-subtle: rgb(246 243 237 / 0.12);
   --color-forest: var(--color-brass);  /* accents (sale price, active states) switch to brass on forest */

@@ -223,13 +223,15 @@
 
 .category {
   font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
   color: var(--text-tertiary);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .name {
   font-size: var(--fs-body-s);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-semibold);
   line-height: 1.4;
   letter-spacing: -0.005em;
   display: -webkit-box;

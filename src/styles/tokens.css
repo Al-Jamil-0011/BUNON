@@ -16,7 +16,7 @@
 
   /* ---- Colour: derived neutrals (tints of Ink on Ivory) ---- */
   --color-ink-80: #3d413e;        /* Secondary text  (AA on ivory) */
-  --color-ink-60: #5f635f;        /* Tertiary text   (AA on ivory, 5.6:1) */
+  --color-ink-60: #525652;        /* Tertiary text   (AA+ on ivory) */
   --color-ink-30: #b4b3ad;        /* Disabled */
   --color-stone-deep: #d8cfc2;    /* Rules on stone, image fallback */
   --color-ivory-dim: #efebe3;     /* Subtle hover on ivory */
@@ -33,7 +33,7 @@
   --text-secondary: var(--color-ink-80);
   --text-tertiary: var(--color-ink-60);
   --text-on-brand: var(--color-ivory);
-  --text-on-brand-muted: rgb(246 243 237 / 0.72);
+  --text-on-brand-muted: rgb(246 243 237 / 0.84);
   --border-subtle: rgb(23 26 24 / 0.1);
   --border-default: rgb(23 26 24 / 0.18);
   --border-strong: var(--color-ink);
@@ -55,9 +55,9 @@
   --fs-body-l: clamp(1.02rem, 0.98rem + 0.2vw, 1.125rem);
   --fs-body: 1rem;
   --fs-body-s: 0.9375rem;
-  --fs-small: 0.8125rem;
-  --fs-caption: 0.75rem;
-  --fs-label: 0.6875rem;
+  --fs-small: 0.84375rem;
+  --fs-caption: 0.78125rem;
+  --fs-label: 0.75rem;
 
   --fw-light: 300;
   --fw-regular: 400;
@@ -73,7 +73,7 @@
   --ls-display: -0.018em;
   --ls-tight: -0.01em;
   --ls-normal: 0;
-  --ls-label: 0.16em;
+  --ls-label: 0.13em;
   --ls-wordmark: 0.34em;
 
   /* ---- Spacing (4px base) ---- */
