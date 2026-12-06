@@ -1,0 +1,31 @@
+.outer {
+  position: relative;
+  /* Sticky cards rely on no ancestor overflow:hidden; clip horizontally without breaking sticky. */
+  overflow-x: clip;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  transform-origin: center top;
+  will-change: transform, filter, border-radius;
+  box-shadow: 0 -24px 64px -16px rgb(10 18 15 / 0.34);
+}
+
+.reduced {
+  position: relative;
+  box-shadow: none;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky {
+    position: relative;
+    top: auto;
+    transform: none !important;
+    filter: none !important;
+    border-radius: 0 !important;
+    box-shadow: none;
+    will-change: auto;
+  }
+}

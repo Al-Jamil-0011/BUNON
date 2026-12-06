@@ -95,6 +95,8 @@ export const messages = {
       signatureTitleEm: 'refined',
       signatureTitleSuffix: ' Panjabi.',
       signatureBody: 'Fluid silk blends and tonal jacquards, cut with a tailored line and finished with quiet, tonal details. Pieces for the moments you will remember.',
+      signatureFeaturedNote: 'Hand-finished jacquard woven with a soft architectural sheen.',
+      signatureQuickView: 'Quick view',
       signatureCta: 'Shop the Signature Collection',
 
       storyKicker: 'বুনন — to weave',
@@ -661,6 +663,8 @@ export const messages = {
       signatureTitleEm: 'নিখুঁত',
       signatureTitleSuffix: ' পাঞ্জাবি।',
       signatureBody: 'মসৃণ সিল্ক ব্লেন্ড ও সূক্ষ্ম জ্যাকার্ড বুননে তৈরি, আধুনিক টেইলার্ড কাট এবং পরিমিত নকশায় সমৃদ্ধ। স্মরণীয় প্রতিটি মুহূর্তের জন্য।',
+      signatureFeaturedNote: 'মৃদু দ্যুতিময় টোনাল জ্যাকার্ড ও সূক্ষ্ম কারুকাজে তৈরি।',
+      signatureQuickView: 'কুইক ভিউ',
       signatureCta: 'সিগনেচার কালেকশন দেখুন',
 
       storyKicker: 'বুনন — প্রতিটি সুতার গল্প',
