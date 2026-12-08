@@ -11,6 +11,6 @@
 .right { right: 0; }
 .head { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-height); padding: 0 var(--space-3) 0 var(--space-5); border-bottom: 1px solid var(--border-subtle); flex: none; }
 @media (max-width: 767px) { .head { padding-top: env(safe-area-inset-top); } }
-.title { font-size: var(--fs-small); font-weight: var(--fw-semibold); letter-spacing: 0.1em; text-transform: uppercase; }
+.title { font-size: var(--fs-small); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); text-transform: uppercase; }
 .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 .foot { flex: none; border-top: 1px solid var(--border-subtle); padding: var(--space-5); }

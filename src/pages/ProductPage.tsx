@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Banknote, ChevronUp, Heart, RefreshCw, Truck } from 'lucide-react'
 import type { Size } from '../types'
 import { getProductBySlug, getProductById, products } from '../data/products'
@@ -50,6 +50,9 @@ export default function ProductPage() {
   const [guide, setGuide] = useState(false)
   const [sizeSheet, setSizeSheet] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [showStickyBar, setShowStickyBar] = useState(false)
+  const mainBuyRef = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
   const recentIds = useRecentlyViewed(product?.id)
   const loc = product ? localizeProduct(product, lang) : null
   usePageTitle(loc?.name)
@@ -68,12 +71,29 @@ export default function ProductPage() {
   }, [product?.slug, trackProductView])
 
   useEffect(() => {
+    if (!isCompactBar || !product || !mainBuyRef.current) {
+      setShowStickyBar(false)
+      return
+    }
+    const el = mainBuyRef.current
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Show sticky bar only after the user scrolls past the main CTA
+        setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+      },
+      { threshold: 0.05 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [isCompactBar, product])
+
+  useEffect(() => {
     const root = document.documentElement
-    root.style.setProperty('--mobile-product-bar-offset', isCompactBar && product ? '72px' : '0px')
+    root.style.setProperty('--mobile-product-bar-offset', isCompactBar && product && showStickyBar ? '72px' : '0px')
     return () => {
       root.style.setProperty('--mobile-product-bar-offset', '0px')
     }
-  }, [isCompactBar, product])
+  }, [isCompactBar, product, showStickyBar])
 
   const related = useMemo(() => {
     if (!product) return []
@@ -218,7 +238,7 @@ export default function ProductPage() {
             </ul>
           </div>
 
-          <div className={s.buy}>
+          <div ref={mainBuyRef} className={s.buy}>
             <QuantityStepper value={qty} onChange={setQty} />
             {addButton}
             <button type="button" className={cx(s.wish, wished && s.wishOn)} aria-pressed={wished} aria-label={wished ? m.common.removeFromWishlist(loc.name) : m.common.saveToWishlist(loc.name)} onClick={() => { toggleWishlist(product.id); notify(wished ? m.common.removedFromWishlist : m.common.savedToWishlist) }}>
@@ -263,24 +283,35 @@ export default function ProductPage() {
         </section>
       ) : null}
 
-      <div className={s.mobileBar} data-ui-chrome="true">
-        <div className={s.mobilePriceWrap}>
-          <Price price={product.price} compareAtPrice={product.compareAtPrice} />
-        </div>
-        {isMobile && product.inStock ? (
-          <button
-            type="button"
-            className={s.mobileSizeTrigger}
-            onClick={() => setSizeSheet(true)}
-            aria-haspopup="dialog"
-            aria-label={m.product.changeSizeAria(size ?? undefined)}
+      <AnimatePresence>
+        {isCompactBar && showStickyBar ? (
+          <motion.div
+            className={s.mobileBar}
+            data-ui-chrome="true"
+            initial={reduce ? false : { y: '100%', opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={reduce ? { opacity: 0 } : { y: '100%', opacity: 0 }}
+            transition={{ duration: reduce ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span>{size ? `${m.common.sizePrefix} ${size}` : m.product.size}</span>
-            <ChevronUp size={14} aria-hidden />
-          </button>
+            <div className={s.mobilePriceWrap}>
+              <Price price={product.price} compareAtPrice={product.compareAtPrice} />
+            </div>
+            {isMobile && product.inStock ? (
+              <button
+                type="button"
+                className={s.mobileSizeTrigger}
+                onClick={() => setSizeSheet(true)}
+                aria-haspopup="dialog"
+                aria-label={m.product.changeSizeAria(size ?? undefined)}
+              >
+                <span>{size ? `${m.common.sizePrefix} ${size}` : m.product.size}</span>
+                <ChevronUp size={14} aria-hidden />
+              </button>
+            ) : null}
+            {addButton}
+          </motion.div>
         ) : null}
-        {addButton}
-      </div>
+      </AnimatePresence>
 
       <BottomSheet
         open={sizeSheet}

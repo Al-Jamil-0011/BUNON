@@ -7,6 +7,7 @@ import { getProductBySlug } from '../../data/products'
 import { localizeProduct } from '../../i18n/catalog'
 import { Button } from '../../components/common/Button'
 import { Img } from '../../components/common/Img'
+import { DisplayText } from '../../components/common/DisplayText'
 import { ImageReveal, Reveal, RevealGroup, RevealItem } from '../../components/animations/Reveal'
 import { formatBDT } from '../../utils/format'
 import s from './OffersShowcase.module.css'
@@ -56,7 +57,7 @@ export function OffersShowcase() {
                 </ImageReveal>
                 <div className={s.tileMeta}>
                   <span className={`t-label ${s.tileKicker}`}>{tile.kicker}</span>
-                  <h3 className={s.tileTitle}>{tile.title}</h3>
+                  <h3 className={s.tileTitle}><DisplayText text={tile.title} /></h3>
                   <p className={s.tileDesc}>{tile.desc}</p>
                   <span className={s.tileLink}>{tile.cta} <ArrowRight size={14} aria-hidden /></span>
                 </div>

@@ -71,7 +71,7 @@
 .title {
   font-size: var(--fs-small);
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.1em;
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
 }
 

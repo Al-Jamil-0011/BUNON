@@ -114,12 +114,12 @@ const bnProducts: Record<string, { name: string; shortDescription: string; descr
 
 const bnCollections: Record<string, { name: string; kicker: string; description: string }> = {
   festive: {
-    name: 'উৎসব সংস্করণ (Festive Edit)',
+    name: 'উৎসব সংস্করণ',
     kicker: 'জ্যাকার্ড ও সিল্ক ব্লেন্ড',
     description: 'বিয়ে, দাওয়াত এবং ঈদের সকালের জন্য সূক্ষ্ম জ্যাকার্ড বুনন ও মৃদু দ্যুতি।',
   },
   everyday: {
-    name: 'প্রতিদিনের সুতি (Everyday Cotton)',
+    name: 'প্রতিদিনের সুতি',
     kicker: 'সুতি · লিনেন · খাদি',
     description: 'বাতাস চলাচলযোগ্য কাপড় এবং আরামদায়ক কাট — রোজকার জীবনের জন্য পাঞ্জাবি।',
   },

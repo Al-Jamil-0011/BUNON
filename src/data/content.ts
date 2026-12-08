@@ -1,6 +1,10 @@
 /**
  * Supporting-page content. These are DRAFT TEMPLATES written for the demo —
  * the business owner must review and replace them (especially policies) before launch.
+ *
+ * DASHBOARD TARGET SHAPE (API migration):
+ * FaqGroup: { group_en, group_bn, items: Array<{ q_en, q_bn, a_en, a_bn }> }
+ * ContentSection: { heading_en, heading_bn, body_en[], body_bn[] }
  */
 export type ContentSection = { heading: string; body: string[] }
 

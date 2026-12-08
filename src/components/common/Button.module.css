@@ -45,8 +45,8 @@
 
 .primary { --btn-bg: var(--color-forest); --btn-fg: var(--color-ivory); --btn-border: var(--color-forest); --btn-fill: var(--color-ink); --btn-fill-fg: var(--color-ivory); }
 .secondary { --btn-bg: transparent; --btn-fg: var(--color-ink); --btn-border: var(--color-ink); --btn-fill: var(--color-ink); --btn-fill-fg: var(--color-ivory); }
-.light { --btn-bg: var(--color-ivory); --btn-fg: var(--color-forest); --btn-border: var(--color-ivory); --btn-fill: var(--color-white); --btn-fill-fg: var(--color-ink); }
-.outlineLight { --btn-bg: transparent; --btn-fg: var(--color-ivory); --btn-border: rgb(246 243 237 / 0.6); --btn-fill: var(--color-ivory); --btn-fill-fg: var(--color-forest); }
+.light { --btn-bg: var(--color-white); --btn-fg: var(--color-ink); --btn-border: var(--color-white); --btn-fill: var(--color-forest-fixed); --btn-fill-fg: var(--color-ivory); box-shadow: var(--shadow-soft); }
+.outlineLight { --btn-bg: rgb(23 26 24 / 0.18); --btn-fg: var(--color-ivory); --btn-border: rgb(246 243 237 / 0.85); --btn-fill: var(--color-ivory); --btn-fill-fg: var(--color-forest); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .dark { --btn-bg: var(--color-ink); --btn-fg: var(--color-ivory); --btn-border: var(--color-ink); --btn-fill: var(--color-forest); --btn-fill-fg: var(--color-ivory); }
 
 .sm { min-height: var(--control-height-s); padding: 0 var(--space-5); font-size: var(--fs-caption); }

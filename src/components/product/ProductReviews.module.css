@@ -1,0 +1,230 @@
+.section {
+  padding-block: var(--section-y-tight);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-7);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-display-m);
+  line-height: 1.1;
+  margin-top: var(--space-2);
+}
+
+.empty {
+  padding: var(--space-7);
+  background: var(--color-white);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-body-s);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: var(--space-7);
+  padding: var(--space-6);
+  background: var(--color-white);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-6);
+  align-items: center;
+}
+
+.avgBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.avgNum {
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 1.6rem + 1vw, 2.75rem);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-brass);
+}
+
+.fitNote {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-forest);
+  margin-top: var(--space-1);
+}
+
+.bars {
+  display: grid;
+  gap: 6px;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  height: 6px;
+  background: var(--color-stone);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--color-forest);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-default);
+  background: var(--color-white);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.chipActive {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.card {
+  padding: var(--space-6);
+  background: var(--color-white);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.reviewer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: var(--color-ivory);
+  border: 1px solid rgb(24 59 50 / 0.2);
+  color: var(--color-forest);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--fs-caption);
+  color: var(--text-tertiary);
+}
+
+.cardTitle {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+}
+
+.cardBody {
+  font-size: var(--fs-body-s);
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.photoBtn {
+  width: 68px;
+  height: 84px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--color-stone);
+}
+
+.photoBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reply {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-ivory);
+  border-left: 2px solid var(--color-brass);
+  font-size: var(--fs-small);
+  display: grid;
+  gap: 4px;
+}
+
+.replyHead {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--color-forest);
+}
+
+.moreWrap {
+  margin-top: var(--space-6);
+  display: flex;
+  justify-content: center;
+}
+
+.lightboxImg {
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .summary {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+}

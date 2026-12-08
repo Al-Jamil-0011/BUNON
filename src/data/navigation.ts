@@ -1,5 +1,10 @@
 import type { NavItem, NavGroup } from '../types'
 
+/**
+ * DASHBOARD TARGET SHAPE (API migration):
+ * NavItem: { label_en, label_bn, href, comingSoon?: boolean, mega?: { groups, feature } }
+ */
+
 export const primaryNav: NavItem[] = [
   { label: 'New Arrivals', href: '/collections/new-arrivals' },
   {

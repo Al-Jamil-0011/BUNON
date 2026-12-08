@@ -7,6 +7,10 @@ import { withDerivedDiscount } from './promotions'
  * Names, prices, SKUs and descriptions are illustrative sample data for the
  * frontend demo. `compareAtPrice` is only set where a markdown is modelled;
  * replace with real catalogue data from the backend in the next phase.
+ *
+ * DASHBOARD TARGET SHAPE (API migration):
+ * Product: { name_en, name_bn, short_en, short_bn, description_en, description_bn,
+ *            category_en, category_bn, badge_en?, badge_bn?, care_en, care_bn, ... }
  */
 
 export const colors = {

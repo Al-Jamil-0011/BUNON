@@ -3,6 +3,7 @@ import { getLocalizedPromotionCopy, usePromotions } from '../../hooks/usePromoti
 import { Button } from '../../components/common/Button'
 import { Img } from '../../components/common/Img'
 import { CountdownDisplay } from '../../components/common/PromoPrimitives'
+import { DisplayText } from '../../components/common/DisplayText'
 import { ImageReveal, Reveal } from '../../components/animations/Reveal'
 import s from './FestiveOfferBanner.module.css'
 
@@ -19,7 +20,7 @@ export function FestiveOfferBanner() {
       <div className={`container ${s.layout}`}>
         <Reveal className={s.content}>
           <span className={`t-label ${s.kicker}`}>{m.offers.festiveBannerKicker}</span>
-          <h2 id="festive-banner-title" className={s.title}>{copy.title}</h2>
+          <h2 id="festive-banner-title" className={s.title}><DisplayText text={copy.title} /></h2>
           <p className={`t-body ${s.body}`}>{copy.subtitle}</p>
           <div className={s.metaRow}>
             <div className={s.countdownBox}>

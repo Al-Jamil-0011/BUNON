@@ -114,3 +114,21 @@ export type NavItem = {
   href: string
   mega?: { groups: NavGroup[]; feature?: { title: string; caption: string; href: string; imageKey: string } }
 }
+
+export type Review = {
+  id: string
+  productId: string
+  orderId: string
+  customerName: string
+  district?: string
+  rating: 1 | 2 | 3 | 4 | 5
+  title?: string
+  body: string
+  sizeBought?: Size
+  fit?: 'small' | 'true' | 'large'
+  photos?: ImageAsset[]
+  lang: 'en' | 'bn'
+  status: 'pending' | 'approved' | 'rejected'
+  createdAt: string
+  adminReply?: { body: string; createdAt: string }
+}

@@ -7,9 +7,15 @@
   color: var(--color-ink);
   font-size: 11px;
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.11em;
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
   white-space: nowrap;
+}
+:global(html[lang="bn"]) .badge {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .brand { background: var(--color-forest-fixed); color: var(--color-ivory); }
 .accent { background: var(--color-forest-fixed); color: var(--color-brass); border: 1px solid rgb(181 154 112 / 0.48); }

@@ -18,8 +18,8 @@ export function MobileBottomNav() {
   const isMobile = useMediaQuery('(max-width: 767px)')
   const reduce = useReducedMotion()
   const effectiveKeyboardOpen = useMobileKeyboardOpen(isMobile)
-  const isCheckout = pathname.startsWith('/checkout')
-  const shown = isMobile && !isCheckout && !effectiveKeyboardOpen
+  const isHiddenRoute = pathname.startsWith('/checkout') || pathname.startsWith('/product/')
+  const shown = isMobile && !isHiddenRoute && !effectiveKeyboardOpen
 
   useEffect(() => {
     const root = document.documentElement

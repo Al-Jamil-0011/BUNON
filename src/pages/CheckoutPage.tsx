@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useStore, deliveryCharge } from '../context/StoreContext'
 import { useLanguage } from '../context/LanguageContext'
 import { districts, BD_PHONE } from '../data/bangladesh'
+import { paymentMethods } from '../data/payments'
 import { localizeDistrict } from '../i18n/catalog'
 import type { Messages } from '../i18n/messages'
 import { PageHeader } from '../components/common/PageHeader'
@@ -15,7 +16,7 @@ import { ease } from '../theme/motion'
 import { cx, formatBDT, formatNumber } from '../utils/format'
 import s from './CheckoutPage.module.css'
 
-type Form = { name: string; phone: string; email: string; district: string; area: string; address: string; notes: string; delivery: 'standard' | 'express'; payment: 'cod' | 'online' }
+type Form = { name: string; phone: string; email: string; district: string; area: string; address: string; notes: string; delivery: 'standard' | 'express'; payment: 'cod' }
 type Errors = Partial<Record<keyof Form, string>>
 const initial: Form = { name: '', phone: '', email: '', district: '', area: '', address: '', notes: '', delivery: 'standard', payment: 'cod' }
 
@@ -27,7 +28,6 @@ function validate(f: Form, m: Messages): Errors {
   if (!f.district) e.district = m.checkout.errDistrict
   if (f.area.trim().length < 2) e.area = m.checkout.errArea
   if (f.address.trim().length < 8) e.address = m.checkout.errAddress
-  if (f.payment === 'online') e.payment = m.checkout.errOnlinePay
   return e
 }
 
@@ -131,19 +131,51 @@ export default function CheckoutPage() {
               </fieldset>
               <fieldset className={s.section}>
                 <legend className={s.legend}><span className={s.step}>{formatNumber(4, lang).padStart(2, lang === 'bn' ? '০' : '0')}</span> {m.checkout.stepPayment}</legend>
-                <div className={s.options} role="radiogroup" aria-describedby={errors.payment ? 'pay-err' : undefined}>
-                  <label className={cx(s.option, form.payment === 'cod' && s.optionOn)}>
-                    <input type="radio" name="payment" checked={form.payment === 'cod'} onChange={() => set('payment', 'cod')} />
-                    <span><span className={s.optTitle}>{m.checkout.codTitle}</span><br /><span className={s.optBody}>{m.checkout.codBody}</span></span>
-                    <span />
-                  </label>
-                  <label className={cx(s.option, form.payment === 'online' && s.optionOn)}>
-                    <input type="radio" name="payment" checked={form.payment === 'online'} onChange={() => set('payment', 'online')} />
-                    <span><span className={s.optTitle}>{m.checkout.onlineTitle}</span><br /><span className={s.optBody}>{m.checkout.onlineBody}</span></span>
-                    <span className={s.optBody}>{m.checkout.soon}</span>
-                  </label>
+                <div className={s.options} role="radiogroup">
+                  {paymentMethods.map((method) => {
+                    const label = lang === 'bn' ? method.label_bn : method.label_en
+                    const body = lang === 'bn' ? method.body_bn : method.body_en
+                    const isSelected = method.enabled && form.payment === method.id
+                    return (
+                      <label
+                        key={method.id}
+                        className={cx(
+                          s.option,
+                          isSelected && s.optionOn,
+                          !method.enabled && s.optionDisabled,
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="payment"
+                          value={method.id}
+                          checked={isSelected}
+                          disabled={!method.enabled}
+                          onChange={() => {
+                            if (method.enabled && method.id === 'cod') set('payment', 'cod')
+                          }}
+                        />
+                        <span>
+                          <span className={s.optTitle}>{label}</span>
+                          <br />
+                          <span className={s.optBody}>{body}</span>
+                          {method.channels?.length ? (
+                            <span className={s.payChips}>
+                              {method.channels.map((ch) => (
+                                <span key={ch.id} className={s.payChip}>
+                                  {/* TODO: Replace with official {ch.label_en} media kit logo */}
+                                  {ch.logoSrc ? <img src={ch.logoSrc} alt="" className={s.payChipLogo} /> : null}
+                                  <span>{lang === 'bn' ? ch.label_bn : ch.label_en}</span>
+                                </span>
+                              ))}
+                            </span>
+                          ) : null}
+                        </span>
+                        {method.comingSoon ? <span className={s.soonTag}>{m.checkout.soon}</span> : <span />}
+                      </label>
+                    )
+                  })}
                 </div>
-                {errors.payment ? <p id="pay-err" className={s.errorBox} role="alert">{errors.payment}</p> : null}
               </fieldset>
               <div>
                 <Button type="submit" block arrow>{m.checkout.reviewOrderBtn}</Button>

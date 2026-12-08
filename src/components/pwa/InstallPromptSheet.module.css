@@ -23,7 +23,7 @@
 .title {
   font-size: var(--fs-heading);
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.14em;
+  letter-spacing: var(--ls-label);
 }
 
 .tagline {

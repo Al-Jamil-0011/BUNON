@@ -13,16 +13,21 @@ import { useOverlayPresence } from '../../hooks/useOverlayPresence'
 import { ease } from '../../theme/motion'
 import { BottomSheet } from './BottomSheet'
 import { Button } from './Button'
+import { DisplayText } from './DisplayText'
 import { IconButton } from './IconButton'
 import { Img } from './Img'
 import { CodeChip, CountdownDisplay } from './PromoPrimitives'
 import s from './WelcomeOfferPopup.module.css'
 
+const POPUP_DELAY_MS = 10000
+const POPUP_SCROLL_RATIO = 0.3
 const SEEN_KEY = 'bunon.welcome_offer.seen_v1'
+const SESSION_KEY = 'bunon.welcome_offer.session_v1'
 const COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000
 
 function isWithinCooldown(): boolean {
   try {
+    if (window.sessionStorage.getItem(SESSION_KEY)) return true
     const raw = window.localStorage.getItem(SEEN_KEY)
     if (!raw) return false
     const ts = Number(raw)
@@ -32,7 +37,16 @@ function isWithinCooldown(): boolean {
   }
 }
 
+function markSessionSeen() {
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, '1')
+  } catch {
+    /* ignore */
+  }
+}
+
 function markSeen() {
+  markSessionSeen()
   try {
     window.localStorage.setItem(SEEN_KEY, String(Date.now()))
   } catch {
@@ -41,7 +55,7 @@ function markSeen() {
 }
 
 /**
- * Timed & exit-intent first-order offer popup (once every 3 days).
+ * Timed & exit-intent first-order offer popup (once per session, 3-day cooldown after close/copy).
  * Desktop: centered split editorial modal. Mobile: swipeable bottom sheet above navigation.
  */
 export function WelcomeOfferPopup() {
@@ -61,25 +75,30 @@ export function WelcomeOfferPopup() {
   const overlayRef = useRef(hasOpenOverlay)
   overlayRef.current = hasOpenOverlay
 
-  const isCheckout = pathname.startsWith('/checkout')
+  const isSuppressedRoute = pathname.startsWith('/checkout') || pathname.startsWith('/cart')
 
   useEffect(() => {
-    if (!popup || isCheckout || isWithinCooldown()) return
+    if (!popup || isSuppressedRoute || isWithinCooldown()) return
 
     let triggered = false
+    const mountedAt = Date.now()
     const triggerOpen = () => {
       if (triggered || overlayRef.current || isWithinCooldown()) return
       triggered = true
-      markSeen()
+      markSessionSeen()
       setOpen(true)
     }
 
-    const timer = window.setTimeout(triggerOpen, 6000)
+    const timer = window.setTimeout(triggerOpen, POPUP_DELAY_MS)
 
     const onScroll = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight
       if (scrollable <= 0) return
-      if (window.scrollY / scrollable >= 0.5) triggerOpen()
+      // On mobile, do not interrupt while the hero is still in view during the first 10 seconds
+      if (isMobile && Date.now() - mountedAt < POPUP_DELAY_MS && window.scrollY < window.innerHeight * 0.65) {
+        return
+      }
+      if (window.scrollY / scrollable >= POPUP_SCROLL_RATIO) triggerOpen()
     }
 
     const onMouseLeave = (e: MouseEvent) => {
@@ -94,7 +113,7 @@ export function WelcomeOfferPopup() {
       window.removeEventListener('scroll', onScroll)
       document.documentElement.removeEventListener('mouseleave', onMouseLeave)
     }
-  }, [popup, isCheckout, isMobile])
+  }, [popup, isSuppressedRoute, isMobile])
 
   const close = () => {
     markSeen()
@@ -115,7 +134,7 @@ export function WelcomeOfferPopup() {
     }
   }, [open, isMobile])
 
-  if (!popup || isCheckout) return null
+  if (!popup || isSuppressedRoute) return null
 
   const copy = getLocalizedPromotionCopy(popup, lang)
   const code = popup.code ?? 'BUNON10'
@@ -154,7 +173,7 @@ export function WelcomeOfferPopup() {
   const innerContent = (
     <>
       <span className={`t-label ${s.kicker}`}>{m.offers.welcomeKicker}</span>
-      <h2 className={s.title}>{copy.title}</h2>
+      <h2 className={s.title}><DisplayText text={copy.title} /></h2>
       <p className={s.sub}>{copy.subtitle}</p>
       <div className={s.codeRow}>
         <CodeChip code={code} onCopied={() => notify(m.offers.copied)} />

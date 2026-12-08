@@ -1,14 +1,18 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { MessageCircle } from 'lucide-react'
 import { site } from '../../data/site'
 import { useLanguage } from '../../context/LanguageContext'
 import { useStore } from '../../context/StoreContext'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMobileKeyboardOpen } from '../../hooks/useMobileKeyboardOpen'
+import { BottomSheet } from './BottomSheet'
 import { ease } from '../../theme/motion'
 import { cx } from '../../utils/format'
 import s from './FloatingChatDock.module.css'
+
+const TOOLTIP_SESSION_KEY = 'bunon.chat_tooltip_seen'
 
 function buildWhatsAppUrl(number: string, text: string): string | null {
   const digits = number.replace(/[^\d]/g, '')
@@ -84,50 +88,139 @@ function ChatChannelButton({ href, label, className, onUnconfigured, children }:
   )
 }
 
-/** Fixed bottom-right quick chat widget displaying "Need Help?" pill above WhatsApp and Messenger actions. */
+/** Fixed bottom-right quick chat widget. Collapses into a single 48px button + sheet on mobile. */
 export function FloatingChatDock() {
   const { m } = useLanguage()
   const { notify, hasOpenOverlay } = useStore()
   const isMobile = useMediaQuery('(max-width: 767px)')
   const keyboardOpen = useMobileKeyboardOpen(isMobile)
   const reduce = useReducedMotion()
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [showTooltip, setShowTooltip] = useState(() => {
+    if (typeof window === 'undefined') return false
+    try {
+      return !sessionStorage.getItem(TOOLTIP_SESSION_KEY)
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    if (isMobile || !showTooltip) return
+    try {
+      sessionStorage.setItem(TOOLTIP_SESSION_KEY, '1')
+    } catch {
+      // ignore storage errors
+    }
+    const timer = window.setTimeout(() => setShowTooltip(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [isMobile, showTooltip])
 
   if (keyboardOpen || hasOpenOverlay || typeof document === 'undefined') return null
 
   const whatsappUrl = buildWhatsAppUrl(site.contact.chat.whatsappNumber, site.contact.chat.whatsappPrefill)
   const messengerUrl = buildMessengerUrl(site.contact.chat.messengerUsername)
 
+  const handleOpenWhatsApp = () => {
+    setSheetOpen(false)
+    if (whatsappUrl) {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+    } else {
+      notify(m.chat.whatsappComingSoon)
+    }
+  }
+
+  const handleOpenMessenger = () => {
+    setSheetOpen(false)
+    if (messengerUrl) {
+      window.open(messengerUrl, '_blank', 'noopener,noreferrer')
+    } else {
+      notify(m.chat.messengerComingSoon)
+    }
+  }
+
   const content = (
-    <motion.aside
-      className={s.dock}
-      aria-label={m.chat.regionLabel}
-      data-floating-chat="true"
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduce ? 0.01 : 0.45, ease: ease.silk, delay: reduce ? 0 : 0.25 }}
-    >
-      <div className={s.tooltipWrap}>
-        <span className={s.tooltip}>{m.chat.needHelp}</span>
-      </div>
-      <div className={s.buttons}>
-        <ChatChannelButton
-          href={whatsappUrl}
-          label={m.chat.whatsappLabel}
-          className={s.whatsapp}
-          onUnconfigured={() => notify(m.chat.whatsappComingSoon)}
+    <>
+      <motion.aside
+        className={s.dock}
+        aria-label={m.chat.regionLabel}
+        data-floating-chat="true"
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0.01 : 0.45, ease: ease.silk, delay: reduce ? 0 : 0.25 }}
+      >
+        {!isMobile ? (
+          <AnimatePresence>
+            {showTooltip ? (
+              <motion.div
+                className={s.tooltipWrap}
+                initial={reduce ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.25, ease: ease.silk }}
+              >
+                <span className={s.tooltip}>{m.chat.needHelp}</span>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        ) : null}
+
+        {isMobile ? (
+          <div className={s.buttons}>
+            <button
+              type="button"
+              className={cx(s.btn, s.mobileToggle)}
+              aria-label={m.chat.needHelp}
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              onClick={() => setSheetOpen(true)}
+            >
+              <MessageCircle aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <div className={s.buttons}>
+            <ChatChannelButton
+              href={whatsappUrl}
+              label={m.chat.whatsappLabel}
+              className={s.whatsapp}
+              onUnconfigured={() => notify(m.chat.whatsappComingSoon)}
+            >
+              <WhatsAppIcon />
+            </ChatChannelButton>
+            <ChatChannelButton
+              href={messengerUrl}
+              label={m.chat.messengerLabel}
+              className={s.messenger}
+              onUnconfigured={() => notify(m.chat.messengerComingSoon)}
+            >
+              <MessengerIcon />
+            </ChatChannelButton>
+          </div>
+        )}
+      </motion.aside>
+
+      {isMobile ? (
+        <BottomSheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          label={m.chat.regionLabel}
+          title={m.chat.needHelp}
+          compact
         >
-          <WhatsAppIcon />
-        </ChatChannelButton>
-        <ChatChannelButton
-          href={messengerUrl}
-          label={m.chat.messengerLabel}
-          className={s.messenger}
-          onUnconfigured={() => notify(m.chat.messengerComingSoon)}
-        >
-          <MessengerIcon />
-        </ChatChannelButton>
-      </div>
-    </motion.aside>
+          <div className={s.sheetList}>
+            <button type="button" className={s.sheetItem} onClick={handleOpenWhatsApp}>
+              <span className={cx(s.sheetIcon, s.whatsapp)}><WhatsAppIcon /></span>
+              <span className={s.sheetText}>{m.chat.whatsappLabel}</span>
+            </button>
+            <button type="button" className={s.sheetItem} onClick={handleOpenMessenger}>
+              <span className={cx(s.sheetIcon, s.messenger)}><MessengerIcon /></span>
+              <span className={s.sheetText}>{m.chat.messengerLabel}</span>
+            </button>
+          </div>
+        </BottomSheet>
+      ) : null}
+    </>
   )
 
   return createPortal(content, document.body)

@@ -38,8 +38,8 @@
   pointer-events: none;
   /* legibility only: darkens the lower-left where the type sits */
   background:
-    linear-gradient(0deg, rgb(12 20 17 / 0.72) 0%, rgb(12 20 17 / 0.25) 42%, rgb(12 20 17 / 0) 65%),
-    linear-gradient(90deg, rgb(12 20 17 / 0.45) 0%, rgb(12 20 17 / 0) 55%);
+    linear-gradient(0deg, rgb(12 20 17 / 0.82) 0%, rgb(12 20 17 / 0.34) 45%, rgb(12 20 17 / 0) 68%),
+    linear-gradient(90deg, rgb(12 20 17 / 0.56) 0%, rgb(12 20 17 / 0.16) 42%, rgb(12 20 17 / 0) 62%);
 }
 
 .topShade {
@@ -136,14 +136,20 @@
 }
 
 :global(html[lang="bn"]) .content .title {
-  font-size: clamp(2.25rem, min(1rem + 3vw, 6.8svh), 4.5rem);
-  line-height: 1.24;
+  font-size: clamp(2.4rem, 1.6rem + 3.6vw, 5rem);
+  font-weight: var(--fw-regular);
+  line-height: 1.25;
   letter-spacing: 0;
 }
 
+:global(html[lang="bn"]) .content .title em {
+  color: #e6d3b3;
+}
+
 :global(html[lang="bn"]) .line {
+  white-space: normal;
   padding-top: 0.08em;
-  padding-bottom: 0.2em;
+  padding-bottom: 0.18em;
   margin-bottom: -0.04em;
 }
 
@@ -364,8 +370,8 @@
   }
 
   :global(html[lang="bn"]) .content .title {
-    font-size: clamp(2.25rem, 1rem + 5.6vw, 2.9rem);
-    line-height: 1.22;
+    font-size: clamp(2.2rem, 1.25rem + 4.2vw, 2.85rem);
+    line-height: 1.25;
   }
 
   .content .body {

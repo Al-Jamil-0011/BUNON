@@ -44,7 +44,7 @@
 
   /* ---- Typography: families ---- */
   --font-sans: 'Manrope Variable', 'Manrope', 'BUNON Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Cormorant Garamond', 'Cormorant', 'BUNON Bengali', Georgia, 'Times New Roman', serif;
+  --font-display: 'Cormorant Garamond', 'Cormorant', 'BUNON Bengali Display', 'BUNON Bengali Display Fallback', 'BUNON Bengali', Georgia, 'Times New Roman', serif;
 
   /* ---- Typography: fluid scale (360px → 1440px) ---- */
   --fs-display-xl: clamp(3.25rem, 1.9rem + 4.6vw, 6.5rem);   /* Hero campaign */
@@ -183,4 +183,14 @@
 
 :root[data-announcement='dismissed'] {
   --announcement-height: 0px;
+}
+
+html[lang="bn"] {
+  --ls-label: 0;
+  --ls-display: 0;
+  --ls-tight: 0;
+  --fs-label: 0.8125rem;   /* 13px minimum for Bangla labels */
+  --fs-caption: 0.8125rem; /* 13px minimum for Bangla captions */
+  --fs-small: 0.875rem;    /* 14px minimum for Bangla small text */
+  --fs-body-s: 0.9375rem;  /* 15px */
 }

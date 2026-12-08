@@ -3,6 +3,9 @@
  * owner can change it without touching components.
  * NOTE: Service statements below are DEMO placeholders — confirm real policies
  * (delivery areas, exchange window, payment options) before launch.
+ *
+ * DASHBOARD TARGET SHAPE (API migration):
+ * SiteConfig: { name_en, name_bn, tagline_en, tagline_bn, announcement_en[], announcement_bn[], ... }
  */
 export const site = {
   name: 'BUNON',

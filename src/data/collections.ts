@@ -1,6 +1,11 @@
 import type { Collection } from '../types'
 import { images } from './images'
 
+/**
+ * DASHBOARD TARGET SHAPE (API migration):
+ * Collection: { slug, name_en, name_bn, kicker_en, kicker_bn, description_en, description_bn, image }
+ */
+
 export const collections: Collection[] = [
   {
     slug: 'festive', name: 'The Festive Edit', kicker: 'Jacquard & Silk Blend',

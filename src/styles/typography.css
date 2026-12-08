@@ -1,16 +1,30 @@
-/* Reusable typography roles. Display = Cormorant Garamond (editorial only); everything else = Manrope. */
+/* Reusable typography roles. Display = Cormorant Garamond / Tiro Bangla (editorial only); everything else = Manrope / Noto Sans Bengali. */
 .t-display-xl, .t-display-l, .t-display-m, .t-display-s {
   font-family: var(--font-display);
   font-weight: var(--fw-regular);
   letter-spacing: var(--ls-display);
   text-wrap: balance;
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums proportional-nums;
+  font-feature-settings: "lnum" 1, "pnum" 1;
 }
-.t-display-xl { font-size: var(--fs-display-xl); line-height: var(--lh-tight); }
-.t-display-l { font-size: var(--fs-display-l); line-height: var(--lh-display); }
+.t-display-xl { font-size: var(--fs-display-xl); font-weight: var(--fw-medium); line-height: var(--lh-tight); }
+.t-display-l { font-size: var(--fs-display-l); font-weight: var(--fw-medium); line-height: var(--lh-display); }
 .t-display-m { font-size: var(--fs-display-m); line-height: 1.08; }
 .t-display-s { font-size: var(--fs-display-s); line-height: 1.12; }
 .t-display-xl em, .t-display-l em, .t-display-m em, .t-display-s em { font-style: italic; }
+
+/* On dark/brand surfaces, keep display headings at 500 for crisp legibility */
+:is([data-surface="brand"], .surface-brand) :is(.t-display-m, .t-display-s) {
+  font-weight: var(--fw-medium);
+}
+
+/* Inline lining numerals in display headings when Cormorant numerals need Manrope crispness */
+.t-num {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-medium);
+  font-size: 0.86em;
+  letter-spacing: -0.01em;
+}
 
 .t-heading { font-size: var(--fs-heading); font-weight: var(--fw-medium); line-height: var(--lh-snug); letter-spacing: var(--ls-tight); }
 .t-body-l { font-size: var(--fs-body-l); line-height: 1.65; }
@@ -30,25 +44,46 @@
 .t-measure { max-width: 34rem; }
 .t-pretty { text-wrap: pretty; }
 
-/* Bengali script refinements so conjuncts and diacritics breathe naturally without Latin tracking rules. */
-html[lang="bn"] .t-display-xl,
-html[lang="bn"] .t-display-l,
-html[lang="bn"] .t-display-m,
-html[lang="bn"] .t-display-s {
-  letter-spacing: 0;
-  line-height: 1.24;
+/* Bengali script refinements: no fake italic/bold synthesis, Tiro Bangla display, generous line-height, zero tracking. */
+html[lang="bn"] {
+  font-synthesis: none;
 }
-html[lang="bn"] .t-label {
-  letter-spacing: 0.03em;
-  text-transform: none;
-  line-height: 1.45;
+html[lang="bn"] body {
+  line-height: 1.75;
+}
+html[lang="bn"] em,
+html[lang="bn"] i {
+  font-style: normal;
+}
+html[lang="bn"] :is(.t-display-xl, .t-display-l, .t-display-m, .t-display-s) {
+  font-weight: var(--fw-regular);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+html[lang="bn"] :is(.t-display-xl, .t-display-l, .t-display-m, .t-display-s) em {
+  color: var(--color-forest);
+}
+html[lang="bn"] :is([data-surface="brand"], .surface-brand, [data-surface="dark"], .onDark) :is(.t-display-xl, .t-display-l, .t-display-m, .t-display-s) em {
+  color: var(--color-brass);
 }
 html[lang="bn"] .t-heading {
   letter-spacing: 0;
-  line-height: 1.35;
+  line-height: 1.4;
+}
+html[lang="bn"] :is(.t-body, .t-body-l, .t-body-s) {
+  line-height: 1.75;
+}
+html[lang="bn"] .t-label {
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
 }
 html[lang="bn"] .t-small,
 html[lang="bn"] .t-caption {
   letter-spacing: 0;
   line-height: 1.6;
+}
+html[lang="bn"] :is(.t-label, .t-caption, .t-small, [class*="kicker"], [class*="eyebrow"], [class*="label"], [class*="badge"]) {
+  letter-spacing: 0 !important;
+  text-transform: none;
 }
