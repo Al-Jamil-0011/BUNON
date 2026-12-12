@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUNON Admin — ড্যাশবোর্ড</title>
+<meta name="claude:search" content="An admin dashboard for a premium Panjabi fashion store, with light and dark themes. The owner edits the homepage hero slider, products with three images, sizes, colours and stock, categories, collections, filters, promo codes scoped to products or categories, the website offer popup, delivery fees, story pages and footer social links, and manages orders with action menus, customers with saved addresses and revenue by date. Forest green sidebar, ivory canvas, brass accents, like a Shopify-style store admin.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/admin-assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin-assets/css/admin.css">
+<script>try{var t=localStorage.getItem('bunon-admin-theme');if(t&&t!=='system')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="pj" viewBox="0 0 100 140"><path d="M38 8 50 15 62 8 80 13 97 54 85 59 76 36 77 133 59 133 59 128 41 128 41 133 23 133 24 36 15 59 3 54 20 13Z"/><path d="M50 15V52" fill="none"/><circle cx="50" cy="24" r="1.4"/><circle cx="50" cy="33" r="1.4"/><circle cx="50" cy="42" r="1.4"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-ord" viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/></symbol>
+ <symbol id="i-cus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></symbol>
+ <symbol id="i-prd" viewBox="0 0 24 24"><path d="M8 3l4 2 4-2 4 2 2 6-3 1v9H5v-9l-3-1 2-6z"/></symbol>
+ <symbol id="i-cat" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+ <symbol id="i-col" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/></symbol>
+ <symbol id="i-fil" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol>
+ <symbol id="i-hp" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13l3 2-3 2z"/></symbol>
+ <symbol id="i-off" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></symbol>
+ <symbol id="i-del" viewBox="0 0 24 24"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"/></symbol>
+ <symbol id="i-sto" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
+ <symbol id="i-foo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18M7 18h3M14 18h3"/></symbol>
+ <symbol id="i-bel" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+ <symbol id="i-chk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+
+ <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+ <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+ <symbol id="i-usr" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.3 4.2-6.5 8-6.5s7 2.2 8 6.5"/></symbol>
+ <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5l2.6-1.5M17.2 8l2.6-1.5"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+</svg>
+<div class="app" id="app">
+ <aside class="sb" id="sb">
+  <div class="logo"><img src="/admin-assets/img/logo-white.svg" alt="BUNON"><div><b>অ্যাডমিন</b><small>বুনন স্টোর</small></div></div>
+  <nav id="nav" aria-label="মূল মেনু"></nav>
+  <div class="sbf"><i></i><span>স্টোর চালু আছে</span></div>
+ </aside>
+ <div>
+  <header class="top">
+   <button class="ib burger" data-a="nav" aria-label="মেনু খুলুন"><svg><use href="#i-menu"/></svg></button>
+   <div class="tt"><h1 id="ttl">ওভারভিউ</h1><p id="tsub"></p></div>
+   <span class="sp"></span>
+   <button class="btn s hide" data-a="sim" title="একজন কাস্টমার চেকআউট সম্পন্ন করলে কী হয় দেখুন"><svg><use href="#i-plus"/></svg>টেস্ট অর্ডার</button>
+   <button class="ib" id="themeB" data-a="themeToggle" aria-label="থিম বদলান"></button>
+   <button class="ib" data-a="bell" aria-label="নতুন অর্ডার"><svg><use href="#i-bel"/></svg><span id="bellN"></span></button>
+   <button class="prof" id="profB" data-a="prof" aria-label="প্রোফাইল মেনু" aria-haspopup="menu"></button>
+  </header>
+  <main id="view"></main>
+ </div>
+</div>
+<div class="scrim" data-a="closeAll"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dT">
+ <div class="dh"><h2 id="dT"></h2><button class="ib" data-a="closeD" aria-label="বন্ধ করুন"><svg><use href="#i-x"/></svg></button></div>
+ <div class="db" id="dB"></div>
+ <div class="df" id="dF"></div>
+</aside>
+<div class="pop" id="pop" role="menu"></div>
+<div class="savebar" id="savebar" role="status"><span>অসংরক্ষিত পরিবর্তন আছে</span><button class="btn g s" data-a="discard">বাতিল</button><button class="btn p s" data-a="save">সেভ ও পাবলিশ</button></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<!-- Login (only used when Supabase keys are set in .env) -->
+<div class="login" id="login" hidden>
+ <div class="lcard" id="lcard">
+  <img src="/admin-assets/img/logo.svg" alt="BUNON">
+  <h1>অ্যাডমিন লগইন</h1>
+  <p class="sub">বুনন স্টোর ড্যাশবোর্ড</p>
+  <form id="loginForm" novalidate>
+   <label class="f"><span>ইমেইল</span><input type="email" id="lgEmail" autocomplete="username" required></label>
+   <label class="f"><span>পাসওয়ার্ড</span><input type="password" id="lgPass" autocomplete="current-password" required></label>
+   <div class="err" id="lgErr" role="alert"></div>
+   <button class="btn p" type="submit" id="lgBtn">লগইন করুন</button>
+  </form>
+  <p class="foot">পাসওয়ার্ড ভুলে গেলে Supabase → Authentication → Users থেকে রিসেট করুন</p>
+ </div>
+</div>
+<script src="/admin-assets/js/data.js"></script>
+<script src="/admin-assets/js/app.js"></script>
+<script type="module" src="./backend.js"></script>
+</body>
+</html>
