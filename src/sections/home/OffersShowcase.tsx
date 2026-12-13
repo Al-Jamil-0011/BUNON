@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { useLanguage } from '../../context/LanguageContext'
 import { useStore } from '../../context/StoreContext'
 import { images } from '../../data/images'
-import { getProductBySlug } from '../../data/products'
+import { getProductBySlug, products } from '../../data/products'
+import { bundle } from '../../data/live'
 import { localizeProduct } from '../../i18n/catalog'
 import { Button } from '../../components/common/Button'
 import { Img } from '../../components/common/Img'
@@ -15,15 +16,19 @@ import s from './OffersShowcase.module.css'
 const trustIcons = [Banknote, RefreshCw, Truck]
 const tileImages = [images.everydayCotton, images.festiveJacquard, images.craftMain]
 
-const duoFirst = getProductBySlug('ivory-jacquard-panjabi')
-const duoSecond = getProductBySlug('charcoal-cotton-panjabi')
+/** Two in-stock pieces for the "pair" block — prefers the original duo, else the first available. */
+function pickDuo() {
+  const want = [getProductBySlug('ivory-jacquard-panjabi'), getProductBySlug('charcoal-cotton-panjabi')].filter((p) => p && p.inStock)
+  const rest = products.filter((p) => p.inStock && !want.includes(p))
+  return [...want, ...rest].slice(0, 2)
+}
 
 /** Curated offer edits row, 2+ Panjabi duo bundle block, and quiet service trust bar. */
 export function OffersShowcase() {
   const { lang, m } = useLanguage()
   const { addToCart, notify, setCartOpen } = useStore()
 
-  const duoItems = [duoFirst, duoSecond].filter((p): p is NonNullable<typeof p> => !!p)
+  const duoItems = pickDuo().filter((p): p is NonNullable<typeof p> => !!p)
 
   const handleAddDuo = () => {
     for (const p of duoItems) {
@@ -50,10 +55,10 @@ export function OffersShowcase() {
 
         <RevealGroup className={s.tiles}>
           {m.offers.curatedTiles.map((tile, i) => (
-            <RevealItem key={tile.href}>
+            <RevealItem key={i}>
               <Link to={tile.href} className={s.tile}>
                 <ImageReveal className={s.tileFrame} delay={i * 0.08}>
-                  <Img image={tileImages[i]} fill sizes="(min-width: 1024px) 30vw, 100vw" />
+                  <Img image={tileImages[i % tileImages.length]} fill sizes="(min-width: 1024px) 30vw, 100vw" />
                 </ImageReveal>
                 <div className={s.tileMeta}>
                   <span className={`t-label ${s.tileKicker}`}>{tile.kicker}</span>
@@ -66,7 +71,7 @@ export function OffersShowcase() {
           ))}
         </RevealGroup>
 
-        {duoItems.length === 2 ? (
+        {bundle.on && duoItems.length === 2 ? (
           <Reveal className={s.bundle}>
             <div className={s.pair}>
               {duoItems.map((p, idx) => {

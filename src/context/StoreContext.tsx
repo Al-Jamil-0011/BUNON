@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import type { CartLine, Size } from '../types'
+import type { CartLine, Promotion, Size } from '../types'
 import { getProductById } from '../data/products'
 import { storeSettings } from '../data/promotions'
 import { computeBundleDiscount, evaluateCouponCode, type CouponEvaluation } from '../hooks/usePromotions'
@@ -12,6 +12,7 @@ export const DELIVERY = {
   outsideDhaka: storeSettings.deliveryOutsideDhaka,
   express: storeSettings.deliveryExpress,
   freeThreshold: storeSettings.freeDeliveryThreshold,
+  expressOn: true,
 }
 
 /** Delivery calculation using dashboard store settings. */
@@ -113,17 +114,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [validCart],
   )
 
+  // Part of the bag a scoped promo code applies to (category / collection / chosen products).
+  const eligibleFor = useCallback((p: Promotion) => validCart.reduce((sum, l) => {
+    const pr = getProductById(l.productId)
+    if (!pr) return sum
+    const ok = p.scope === 'category' ? (p.scopeCategories ?? []).includes(pr.categorySlug)
+      : p.scope === 'collection' ? pr.collectionSlugs.some((c) => (p.scopeCollections ?? []).includes(c))
+      : p.scope === 'products' ? (p.scopeProducts ?? []).includes(pr.id)
+      : true
+    return ok ? sum + pr.price * l.quantity : sum
+  }, 0), [validCart])
+
   const applyCoupon = useCallback((rawCode: string): CouponEvaluation => {
-    const res = evaluateCouponCode(rawCode, subtotal)
+    const res = evaluateCouponCode(rawCode, subtotal, Date.now(), eligibleFor)
     if (res.ok) setCouponCode(res.code)
     return res
-  }, [subtotal, setCouponCode])
+  }, [subtotal, setCouponCode, eligibleFor])
 
   const removeCoupon = useCallback(() => setCouponCode(''), [setCouponCode])
 
   const value = useMemo<StoreValue>(() => {
     const bundleDiscount = computeBundleDiscount(cartCount, subtotal)
-    const couponEvaluation = couponCode.trim() ? evaluateCouponCode(couponCode, subtotal) : null
+    const couponEvaluation = couponCode.trim() ? evaluateCouponCode(couponCode, subtotal, Date.now(), eligibleFor) : null
     const couponDiscount = couponEvaluation?.ok
       ? Math.min(Math.max(0, subtotal - bundleDiscount), couponEvaluation.discountAmount)
       : 0
@@ -180,6 +192,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     clearCart,
     toggleWishlist,
     notify,
+    eligibleFor,
   ])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

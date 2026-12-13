@@ -5,7 +5,7 @@ import type { Lang } from '../i18n/messages'
 
 export type CouponEvaluation =
   | { ok: true; promotion: Promotion; discountAmount: number; code: string }
-  | { ok: false; reason: 'empty' | 'invalid' | 'expired' | 'minOrder'; minOrder?: number; code: string }
+  | { ok: false; reason: 'empty' | 'invalid' | 'expired' | 'minOrder' | 'notEligible'; minOrder?: number; code: string }
 
 function isWithinWindow(p: Promotion, nowMs: number): boolean {
   const start = Date.parse(p.startsAt)
@@ -26,12 +26,22 @@ export function computeBundleDiscount(itemCount: number, subtotal: number): numb
   return Math.round((subtotal * storeSettings.bundleDiscountPercent) / 100)
 }
 
-export function evaluateCouponCode(rawCode: string, eligibleSubtotal: number, nowMs = Date.now()): CouponEvaluation {
+/**
+ * `subtotal` is the whole bag (used for the minimum order); `eligibleFor` returns the part of the
+ * bag a scoped code (category / collection / chosen products) applies to. Mirrors place_order() in SQL.
+ */
+export function evaluateCouponCode(
+  rawCode: string,
+  subtotal: number,
+  nowMs = Date.now(),
+  eligibleFor?: (p: Promotion) => number,
+): CouponEvaluation {
+  const eligibleSubtotal = subtotal
   const code = rawCode.trim().toUpperCase()
   if (!code) return { ok: false, reason: 'empty', code: '' }
 
   const matching = promotions
-    .filter((p) => p.active && p.code && p.code.toUpperCase() === code)
+    .filter((p) => p.active && p.code && p.code.toUpperCase() === code && p.type !== 'banner' && p.type !== 'collectionOffer')
     .sort((a, b) => b.priority - a.priority)
 
   if (!matching.length) return { ok: false, reason: 'invalid', code }
@@ -43,15 +53,18 @@ export function evaluateCouponCode(rawCode: string, eligibleSubtotal: number, no
     return { ok: false, reason: 'minOrder', minOrder: activeNow.minOrder, code }
   }
 
+  const base = eligibleFor && activeNow.scope && activeNow.scope !== 'all' ? eligibleFor(activeNow) : subtotal
+  if (base <= 0) return { ok: false, reason: 'notEligible', code }
+
   const rawDiscount =
     activeNow.discountType === 'percent'
-      ? Math.round((eligibleSubtotal * activeNow.value) / 100)
+      ? Math.round((base * activeNow.value) / 100)
       : activeNow.value
 
   return {
     ok: true,
     promotion: activeNow,
-    discountAmount: Math.max(0, Math.min(eligibleSubtotal, rawDiscount)),
+    discountAmount: Math.max(0, Math.min(base, rawDiscount)),
     code,
   }
 }
@@ -72,7 +85,7 @@ export function usePromotions() {
     const firstByType = (type: PromotionType) => active.find((p) => p.type === type) ?? null
 
     // Deduplicate active codes across coupons/collection/welcome offers for listings & PDP
-    const codeOffers = active.filter((p, idx, arr) => p.code && arr.findIndex((o) => o.code === p.code) === idx)
+    const codeOffers = active.filter((p, idx, arr) => p.code && p.showOnOffers !== false && arr.findIndex((o) => o.code === p.code) === idx)
 
     return {
       settings: storeSettings,
@@ -83,10 +96,10 @@ export function usePromotions() {
       collectionOffers: byType('collectionOffer'),
       signatureOffer: active.find((p) => p.type === 'collectionOffer' && p.targetCollection === 'signature') ?? firstByType('collectionOffer'),
       flashSale: firstByType('flashSale'),
-      coupons: byType('coupon'),
+      coupons: byType('coupon').filter((p) => p.showOnOffers !== false),
       codeOffers,
       byType,
-      evaluateCoupon: (code: string, eligibleSubtotal: number) => evaluateCouponCode(code, eligibleSubtotal),
+      evaluateCoupon: (code: string, subtotal: number) => evaluateCouponCode(code, subtotal),
       bundleDiscount: computeBundleDiscount,
     }
   }, [mountTime])

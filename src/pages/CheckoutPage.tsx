@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useStore, deliveryCharge } from '../context/StoreContext'
+import { useStore, deliveryCharge, DELIVERY } from '../context/StoreContext'
 import { useLanguage } from '../context/LanguageContext'
 import { districts, BD_PHONE } from '../data/bangladesh'
+import { getProductById } from '../data/products'
+import { supabase } from '../lib/supabase'
 import { paymentMethods } from '../data/payments'
 import { localizeDistrict } from '../i18n/catalog'
 import type { Messages } from '../i18n/messages'
@@ -33,12 +35,13 @@ function validate(f: Form, m: Messages): Errors {
 
 export default function CheckoutPage() {
   const { lang, m } = useLanguage()
-  const { cart, subtotal, clearCart } = useStore()
+  const { cart, subtotal, clearCart, couponCode } = useStore()
   const [form, setForm] = useState<Form>(initial)
   const [errors, setErrors] = useState<Errors>({})
   const [stage, setStage] = useState<'form' | 'review' | 'done'>('form')
   const [placing, setPlacing] = useState(false)
   const [reference, setReference] = useState('')
+  const [placeError, setPlaceError] = useState('')
   const topRef = useRef<HTMLDivElement>(null)
   usePageTitle(m.checkout.pageTitle)
 
@@ -53,12 +56,41 @@ export default function CheckoutPage() {
     if (Object.keys(v).length) { window.setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 50); return }
     setStage('review'); scrollTop()
   }
-  const confirm = () => {
+  const confirm = async () => {
     setPlacing(true)
-    window.setTimeout(() => {
-      setReference(`DEMO-${Date.now().toString().slice(-6)}`)
-      clearCart(); setPlacing(false); setStage('done'); scrollTop()
-    }, 900)
+    setPlaceError('')
+    if (!supabase) {
+      // No Supabase keys yet (.env) → demo behaviour, nothing is saved.
+      window.setTimeout(() => {
+        setReference(`DEMO-${Date.now().toString().slice(-6)}`)
+        clearCart(); setPlacing(false); setStage('done'); scrollTop()
+      }, 900)
+      return
+    }
+    const phone = form.phone.replace(/[\s-]/g, '').replace(/^\+?88/, '')
+    const payload = {
+      name: form.name.trim(), phone, email: form.email.trim(), district: form.district, area: form.area.trim(),
+      address: form.address.trim(), notes: form.notes.trim(), method: form.delivery, payment: 'cod', promo: couponCode || '',
+      items: cart.map((l) => {
+        const p = getProductById(l.productId)
+        return { pid: l.productId, size: l.size, color: p?.colors.find((c) => c.id === l.color)?.name ?? l.color, qty: l.quantity }
+      }),
+    }
+    const { data, error } = await supabase.rpc<{ id: string; total: number }>('place_order', { payload })
+    setPlacing(false)
+    if (error || !data?.id) {
+      const msg = String(error?.message || '')
+      const bn = lang === 'bn'
+      setPlaceError(
+        msg.includes('out_of_stock') ? (bn ? 'দুঃখিত, ব্যাগের একটি পোশাকের এই সাইজ এইমাত্র শেষ হয়ে গেছে। ব্যাগ আপডেট করে আবার চেষ্টা করুন।' : 'Sorry — one of the sizes in your bag just sold out. Please update your bag and try again.')
+        : msg.includes('product_unavailable') ? (bn ? 'ব্যাগের একটি পোশাক এখন আর পাওয়া যাচ্ছে না। ব্যাগ থেকে সরিয়ে আবার চেষ্টা করুন।' : 'A piece in your bag is no longer available. Please remove it and try again.')
+        : msg.includes('invalid_customer') ? m.checkout.errPhone
+        : (bn ? 'অর্ডারটি পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা আমাদের ফোন করুন।' : 'We could not place your order — please check your connection and try again, or call us.'),
+      )
+      return
+    }
+    setReference(String(data.id))
+    clearCart(); setStage('done'); scrollTop()
   }
 
   if (stage === 'done') {
@@ -119,8 +151,8 @@ export default function CheckoutPage() {
                 <div className={s.options} role="radiogroup">
                   {([
                     { id: 'standard', title: m.checkout.standardTitle, body: m.checkout.standardBody, price: form.district ? (deliveryCharge(subtotal, form.district, 'standard') === 0 ? m.checkout.free : formatBDT(deliveryCharge(subtotal, form.district, 'standard'), lang)) : '—' },
-                    { id: 'express', title: m.checkout.expressTitle, body: m.checkout.expressBody, price: formatBDT(200, lang) },
-                  ] as const).map((o) => (
+                    { id: 'express', title: m.checkout.expressTitle, body: m.checkout.expressBody, price: formatBDT(DELIVERY.express, lang) },
+                  ] as const).filter((o) => o.id !== 'express' || DELIVERY.expressOn).map((o) => (
                     <label key={o.id} className={cx(s.option, form.delivery === o.id && s.optionOn)}>
                       <input type="radio" name="delivery" value={o.id} checked={form.delivery === o.id} onChange={() => set('delivery', o.id)} />
                       <span><span className={s.optTitle}>{o.title}</span><br /><span className={s.optBody}>{o.body}</span></span>
@@ -196,7 +228,8 @@ export default function CheckoutPage() {
                 </dl>
               </div>
               <div style={{ display: 'grid', gap: 12 }}>
-                <Button block onClick={confirm} loading={placing}>{placing ? m.checkout.confirming : m.checkout.confirmDemoOrder}</Button>
+                {placeError ? <div className={s.errorBox} role="alert">{placeError}</div> : null}
+                <Button block onClick={() => void confirm()} loading={placing}>{placing ? m.checkout.confirming : m.checkout.confirmDemoOrder}</Button>
                 <Button variant="secondary" block onClick={() => setStage('form')}>{m.checkout.editDetails}</Button>
                 <p className={s.demo}>{m.checkout.demoConfirmNote}</p>
               </div>

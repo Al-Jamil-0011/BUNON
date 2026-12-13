@@ -22,6 +22,8 @@ export function CartCouponForm() {
         return m.offers.errExpired
       case 'minOrder':
         return m.offers.errMinOrder(formatBDT(ev.minOrder ?? 0, lang))
+      case 'notEligible':
+        return lang === 'bn' ? 'এই কোডটি আপনার ব্যাগের পণ্যে প্রযোজ্য নয়।' : 'This code does not apply to the pieces in your bag.'
       default:
         return m.offers.errInvalid
     }

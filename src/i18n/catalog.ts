@@ -1,6 +1,7 @@
 import type { Collection, Fabric, NavGroup, NavItem, Product } from '../types'
 import type { ContentSection } from '../data/content'
 import type { Lang } from './messages'
+import { categories as liveCategories } from '../data/live'
 
 const bnFabrics: Record<Fabric, string> = {
   Cotton: 'সুতি',
@@ -195,9 +196,16 @@ export function localizeBadge(badge: string | undefined, lang: Lang): string | u
   return lang === 'bn' ? (bnBadges[badge] ?? badge) : badge
 }
 
+const bnCategories: Record<string, string> = { Panjabi: 'পাঞ্জাবি' }
+
+/** Called by the live-content layer for every dashboard category / product / collection. */
+export function registerCategory(_id: string, en: string, bn: string) { if (en) bnCategories[en] = bn || en }
+export function registerBnProduct(id: string, t: { name: string; shortDescription: string; description: string }) { bnProducts[id] = t }
+export function registerBnCollection(slug: string, t: { name: string; kicker: string; description: string }) { bnCollections[slug] = t }
+
 export function localizeCategory(category: string, lang: Lang): string {
   if (lang !== 'bn') return category
-  return category === 'Panjabi' ? 'পাঞ্জাবি' : category
+  return bnCategories[category] ?? category
 }
 
 export function localizeProduct(p: Product, lang: Lang) {
@@ -237,6 +245,14 @@ export function localizeDistrict(d: string, lang: Lang): string {
 
 export function getPrimaryNav(lang: Lang, base: NavItem[]): NavItem[] {
   if (lang === 'en') return base
+  const nav = bnPrimaryNav()
+  const links = liveCategories.navBn
+  const g = nav[1]?.mega?.groups[0]
+  if (links && g) g.links = links
+  return nav
+}
+
+function bnPrimaryNav(): NavItem[] {
   return [
     { label: 'নতুন আগমন', href: '/collections/new-arrivals' },
     {

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -45,8 +46,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png', 'brand/*.png', 'apple-touch-icon.png'],
+        // The admin dashboard is never cached by the storefront service worker.
+        globIgnores: ['admin/**', 'admin-assets/**', '**/admin-*.js'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/robots\.txt$/, /^\/media\/.*\.mp4$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/admin/, /^\/robots\.txt$/, /^\/media\/.*\.mp4$/],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
@@ -78,6 +81,16 @@ export default defineConfig({
             },
           },
           {
+            // Images & videos uploaded from the dashboard (Supabase Storage, public "media" bucket)
+            urlPattern: /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/.*\.(?:png|jpe?g|webp|avif|gif|svg)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'bunon-media',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             urlPattern: /^\/api\/.*/i,
             handler: 'NetworkFirst',
             options: {
@@ -93,5 +106,10 @@ export default defineConfig({
     }),
   ],
   // React + React Router + Motion form the ~180 kB (gzip) core; every page except home is lazy-loaded.
-  build: { sourcemap: true, chunkSizeWarningLimit: 600 },
+  build: {
+    sourcemap: false,
+    chunkSizeWarningLimit: 600,
+    // Two pages: the storefront (/) and the admin dashboard (/admin/)
+    rollupOptions: { input: { main: resolve(__dirname, 'index.html'), admin: resolve(__dirname, 'admin/index.html') } },
+  },
 })

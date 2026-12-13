@@ -12,6 +12,7 @@ import { BottomSheet } from '../common/BottomSheet'
 import { Button } from '../common/Button'
 import { AccordionItem } from '../common/Accordion'
 import { Check } from '../forms/Field'
+import { filterGroups } from '../../data/live'
 import { activeFilterCount, allFabrics, allSizes, applyFilters, colorFamilies, matches, priceRanges, readFilters, sortOptions, writeFilters, type FilterState } from '../../utils/filters'
 import { ease } from '../../theme/motion'
 import { cx, formatNumber } from '../../utils/format'
@@ -58,11 +59,14 @@ export function ProductListing({ products, emptyAction }: Props) {
 
   const panel = (
     <div>
+      {filterGroups.fabric ? (
       <AccordionItem title={m.listing.fabric} defaultOpen compact>
         <div className={s.options}>
           {allFabrics.map((f) => <Check key={f} label={localizeFabric(f, lang)} checked={filters.fabric.includes(f)} onChange={() => toggle('fabric', f)} count={countFor('fabric', { fabric: [f] })} />)}
         </div>
       </AccordionItem>
+      ) : null}
+      {filterGroups.size ? (
       <AccordionItem title={m.listing.size} defaultOpen compact>
         <div className={s.sizes} role="group" aria-label={m.listing.size}>
           {allSizes.map((z) => (
@@ -70,6 +74,8 @@ export function ProductListing({ products, emptyAction }: Props) {
           ))}
         </div>
       </AccordionItem>
+      ) : null}
+      {filterGroups.color ? (
       <AccordionItem title={m.listing.colour} defaultOpen compact>
         <div className={s.options}>
           {colorFamilies.map((c) => (
@@ -77,15 +83,18 @@ export function ProductListing({ products, emptyAction }: Props) {
           ))}
         </div>
       </AccordionItem>
+      ) : null}
+      {filterGroups.price ? (
       <AccordionItem title={m.listing.price} defaultOpen compact>
         <div className={s.options}>
           {priceRanges.map((r) => <Check key={r.id} label={priceLabel(r.id, r.label)} checked={filters.price.includes(r.id)} onChange={() => toggle('price', r.id)} count={countFor('price', { price: [r.id] })} />)}
         </div>
       </AccordionItem>
+      ) : null}
       <AccordionItem title={m.listing.availability} defaultOpen compact>
         <div className={s.options}>
-          <Check label={m.listing.inStockOnly} checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} />
-          <Check label={m.offers.onOfferFilter} checked={filters.onOffer} onChange={() => update({ onOffer: !filters.onOffer })} />
+          {filterGroups.inStock ? <Check label={m.listing.inStockOnly} checked={filters.inStock} onChange={() => update({ inStock: !filters.inStock })} /> : null}
+          {filterGroups.onOffer ? <Check label={m.offers.onOfferFilter} checked={filters.onOffer} onChange={() => update({ onOffer: !filters.onOffer })} /> : null}
         </div>
       </AccordionItem>
     </div>

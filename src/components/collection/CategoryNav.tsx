@@ -2,13 +2,22 @@ import { NavLink } from 'react-router'
 import { useLanguage } from '../../context/LanguageContext'
 import { localizeCategory, localizeCollection } from '../../i18n/catalog'
 import { cx } from '../../utils/format'
+import { categories } from '../../data/live'
+import { collections } from '../../data/collections'
 import s from './CategoryNav.module.css'
 
 export function CategoryNav() {
   const { lang, m } = useLanguage()
-  const links = [
+  const liveCats = categories.dynamic ? categories.live.map((c) => ({ label: lang === 'bn' ? c.bn || c.en : c.en, to: `/shop/${c.id}` })) : [{ label: localizeCategory('Panjabi', lang), to: '/shop/panjabi' }]
+  const cols = collections.map((c) => ({ label: localizeCollection(c, lang).name, to: `/collections/${c.slug}` }))
+  const links: Array<{ label: string; to: string; end?: boolean }> = categories.dynamic ? [
     { label: m.shop.allLabel, to: '/shop', end: true },
-    { label: localizeCategory('Panjabi', lang), to: '/shop/panjabi' },
+    ...liveCats,
+    { label: m.search.newArrivals, to: '/collections/new-arrivals' },
+    ...cols,
+  ] : [
+    { label: m.shop.allLabel, to: '/shop', end: true },
+    ...liveCats,
     { label: m.search.newArrivals, to: '/collections/new-arrivals' },
     { label: localizeCollection({ slug: 'festive', name: 'The Festive Edit', kicker: '', description: '' }, lang).name, to: '/collections/festive' },
     { label: localizeCollection({ slug: 'everyday', name: 'Everyday Cotton', kicker: '', description: '' }, lang).name, to: '/collections/everyday' },

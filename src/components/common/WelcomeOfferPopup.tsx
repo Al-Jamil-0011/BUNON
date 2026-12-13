@@ -17,7 +17,37 @@ import { DisplayText } from './DisplayText'
 import { IconButton } from './IconButton'
 import { Img } from './Img'
 import { CodeChip, CountdownDisplay } from './PromoPrimitives'
+import { popup as livePopup } from '../../data/live'
 import s from './WelcomeOfferPopup.module.css'
+
+/* ---- Dashboard-controlled popup (Offers → Popup): delay, frequency, pages, rotation ---- */
+const LAST_KEY = 'bunon.popup.last_v2'
+const FIRST_KEY = 'bunon.popup.first_v2'
+const SESSION2_KEY = 'bunon.popup.session_v2'
+const IDX_KEY = 'bunon.popup.idx_v2'
+const store = {
+  get: (k: string, session = false) => { try { return (session ? sessionStorage : localStorage).getItem(k) } catch { return null } },
+  set: (k: string, v: string, session = false) => { try { (session ? sessionStorage : localStorage).setItem(k, v) } catch { /* ignore */ } },
+}
+const useLivePopup = () => livePopup.live && livePopup.on && livePopup.items.length > 0
+
+/** ms until the live popup may open again (Infinity = not on this visit). */
+function liveWait(): number {
+  const P = livePopup
+  if (P.freq === 'first') return store.get(FIRST_KEY) ? Infinity : 0
+  if (P.freq === 'session') return store.get(SESSION2_KEY, true) ? Infinity : 0
+  const last = Number(store.get(LAST_KEY) || 0)
+  const gap = P.freq === 'day' ? 24 * 3600e3 : Math.max(1, P.interval) * 60e3
+  return Math.max(0, last + gap - Date.now())
+}
+function markLiveSeen() {
+  store.set(LAST_KEY, String(Date.now()))
+  store.set(FIRST_KEY, '1')
+  store.set(SESSION2_KEY, '1', true)
+  if (livePopup.rotate) store.set(IDX_KEY, String((Number(store.get(IDX_KEY) || 0) + 1) % Math.max(1, livePopup.items.length)))
+}
+const pageAllowed = (path: string) =>
+  livePopup.pages === 'all' || (livePopup.pages === 'home' ? path === '/' : path.startsWith('/shop') || path.startsWith('/collections'))
 
 const POPUP_DELAY_MS = 10000
 const POPUP_SCROLL_RATIO = 0.3
@@ -75,10 +105,26 @@ export function WelcomeOfferPopup() {
   const overlayRef = useRef(hasOpenOverlay)
   overlayRef.current = hasOpenOverlay
 
-  const isSuppressedRoute = pathname.startsWith('/checkout') || pathname.startsWith('/cart')
+  const isLive = useLivePopup()
+  const [closedAt, setClosedAt] = useState(0)
+  const isSuppressedRoute = pathname.startsWith('/checkout') || pathname.startsWith('/cart') || (isLive && (!pageAllowed(pathname) || (isMobile && !livePopup.mobile)))
+
+  // Live mode: open after the dashboard delay (and, for "interval", again N minutes after closing).
+  useEffect(() => {
+    if (!isLive || isSuppressedRoute || open) return
+    const wait = liveWait()
+    if (!Number.isFinite(wait) || wait > 6 * 3600e3) return
+    const delay = Math.max(wait, closedAt ? 0 : livePopup.delay * 1000)
+    const t = window.setTimeout(function tryOpen() {
+      if (overlayRef.current) { window.setTimeout(tryOpen, 3000); return }
+      store.set(SESSION2_KEY, '1', true)
+      setOpen(true)
+    }, delay)
+    return () => window.clearTimeout(t)
+  }, [isLive, isSuppressedRoute, open, closedAt])
 
   useEffect(() => {
-    if (!popup || isSuppressedRoute || isWithinCooldown()) return
+    if (isLive || !popup || isSuppressedRoute || isWithinCooldown()) return
 
     let triggered = false
     const mountedAt = Date.now()
@@ -113,10 +159,10 @@ export function WelcomeOfferPopup() {
       window.removeEventListener('scroll', onScroll)
       document.documentElement.removeEventListener('mouseleave', onMouseLeave)
     }
-  }, [popup, isSuppressedRoute, isMobile])
+  }, [popup, isSuppressedRoute, isMobile, isLive])
 
   const close = () => {
-    markSeen()
+    if (isLive) { markLiveSeen(); setClosedAt(Date.now()) } else markSeen()
     setOpen(false)
   }
 
@@ -134,22 +180,32 @@ export function WelcomeOfferPopup() {
     }
   }, [open, isMobile])
 
-  if (!popup || isSuppressedRoute) return null
+  if ((!popup && !isLive) || isSuppressedRoute) return null
 
-  const copy = getLocalizedPromotionCopy(popup, lang)
-  const code = popup.code ?? 'BUNON10'
+  // One normalised view for both the static welcome offer and dashboard popup items.
+  const item = isLive ? livePopup.items[(livePopup.rotate ? Number(store.get(IDX_KEY) || 0) : 0) % livePopup.items.length] : null
+  const L = <T,>(v: { en: T; bn: T }) => (lang === 'bn' ? v.bn : v.en)
+  const staticCopy = popup ? getLocalizedPromotionCopy(popup, lang) : null
+  const copy = item
+    ? { title: L(item.title), subtitle: L(item.body), ctaLabel: L(item.cta) }
+    : staticCopy!
+  const code = item ? item.code : (popup?.code ?? 'BUNON10')
+  const kicker = item ? L(item.kicker) || m.offers.welcomeKicker : m.offers.welcomeKicker
+  const endsAt = item ? item.endsAt : popup?.endsAt
+  const image = item ? item.image : popup?.image
+  const ctaLink = item ? item.href : (popup?.ctaLink ?? '/shop')
 
   const handlePrimaryCta = () => {
-    applyCoupon(code)
+    if (code) applyCoupon(code)
     close()
-    navigate(popup.ctaLink)
+    navigate(ctaLink)
   }
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!contactInput.trim()) return
     setSavedContact(true)
-    applyCoupon(code)
+    if (code) applyCoupon(code)
     notify(m.offers.emailCapturedNote)
   }
 
@@ -172,13 +228,15 @@ export function WelcomeOfferPopup() {
 
   const innerContent = (
     <>
-      <span className={`t-label ${s.kicker}`}>{m.offers.welcomeKicker}</span>
+      <span className={`t-label ${s.kicker}`}>{kicker}</span>
       <h2 className={s.title}><DisplayText text={copy.title} /></h2>
       <p className={s.sub}>{copy.subtitle}</p>
-      <div className={s.codeRow}>
-        <CodeChip code={code} onCopied={() => notify(m.offers.copied)} />
-        <CountdownDisplay endsAt={popup.endsAt} prefix={m.offers.endsIn} compact />
-      </div>
+      {code || endsAt ? (
+        <div className={s.codeRow}>
+          {code ? <CodeChip code={code} onCopied={() => notify(m.offers.copied)} /> : null}
+          {endsAt ? <CountdownDisplay endsAt={endsAt} prefix={m.offers.endsIn} compact /> : null}
+        </div>
+      ) : null}
       <form className={s.form} onSubmit={handleContactSubmit} noValidate>
         <label htmlFor="welcome-offer-contact" className="sr-only">{m.offers.emailOrPhoneLabel}</label>
         <input
@@ -240,9 +298,9 @@ export function WelcomeOfferPopup() {
             <IconButton label={m.common.close} className={s.close} onClick={close}>
               <X aria-hidden />
             </IconButton>
-            {popup.image ? (
+            {image ? (
               <div className={s.media}>
-                <Img image={popup.image} fill sizes="360px" />
+                <Img image={image} fill sizes="360px" />
                 <span className={s.mediaCaption}>BUNON · {m.site.tagline}</span>
               </div>
             ) : null}

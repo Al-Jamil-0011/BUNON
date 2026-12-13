@@ -45,6 +45,12 @@ export type Promotion = {
   active: boolean
   priority: number
   targetCollection?: string
+  /** Dashboard promo scope — which cart lines the code discounts. */
+  scope?: 'all' | 'category' | 'collection' | 'products'
+  scopeCategories?: string[]
+  scopeCollections?: string[]
+  scopeProducts?: string[]
+  showOnOffers?: boolean
 }
 
 export type StoreSettings = {
@@ -89,6 +95,8 @@ export type Product = {
   care: string[]
   /** ISO date — used for "newest" sorting. */
   addedAt: string
+  /** Per-product questions & answers edited in the dashboard. */
+  faq?: Array<{ q_en?: string; q_bn?: string; a_en?: string; a_bn?: string }>
 }
 
 export type Collection = {
@@ -97,6 +105,8 @@ export type Collection = {
   kicker: string
   description: string
   image: ImageAsset
+  /** Show on the home page "Featured collections" grid. */
+  showHome?: boolean
 }
 
 export type CartLine = {

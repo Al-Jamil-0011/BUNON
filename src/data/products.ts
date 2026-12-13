@@ -39,6 +39,14 @@ const care = {
   jacquard: ['Dry clean recommended', 'Iron on reverse, low heat', 'Store folded in breathable cover'],
 }
 
+/** Care instructions by fabric (used for products created in the dashboard). */
+export function careFor(fabric: string): string[] {
+  if (fabric === 'Linen Blend') return care.linen
+  if (fabric === 'Silk Blend') return care.silk
+  if (fabric === 'Jacquard') return care.jacquard
+  return care.cotton
+}
+
 const rawProducts: Product[] = [
   {
     id: 'p01', slug: 'ivory-jacquard-panjabi', sku: 'BN-PJ-JQ-001',

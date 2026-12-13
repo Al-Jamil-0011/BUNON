@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
-import { getProductBySlug } from '../../data/products'
+import { getProductBySlug, products } from '../../data/products'
+import { hero as heroData } from '../../data/live'
 import { localizeProduct } from '../../i18n/catalog'
 import { Button } from '../../components/common/Button'
 import { ThreadLines } from '../../components/animations/ThreadLines'
@@ -11,7 +12,6 @@ import { ease } from '../../theme/motion'
 import { formatBDT } from '../../utils/format'
 import s from './Hero.module.css'
 
-const featuredLook = getProductBySlug('ivory-jacquard-panjabi')
 const STRIPS = 7
 const TARGET_VOLUME = 0.6
 
@@ -27,6 +27,18 @@ export function Hero() {
   const fadeTimer = useRef<number | null>(null)
   const inViewRef = useRef(true)
   const reduce = useReducedMotion()
+  const slides = heroData.slides
+  const [idx, setIdx] = useState(0)
+  const slide = slides[Math.min(idx, slides.length - 1)]
+  const featuredLook = getProductBySlug('ivory-jacquard-panjabi') ?? products[0]
+  const firstRun = useRef(true)
+
+  // Auto-advance between slides (dashboard: Home page → Hero slider → interval)
+  useEffect(() => {
+    if (slides.length < 2 || reduce) return
+    const t = window.setTimeout(() => { firstRun.current = false; setIdx((i) => (i + 1) % slides.length) }, heroData.interval * 1000 + (idx === 0 && firstRun.current ? 1200 : 0))
+    return () => window.clearTimeout(t)
+  }, [idx, slides.length, reduce])
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%'])
@@ -47,7 +59,7 @@ export function Hero() {
   useEffect(() => {
     const el = ref.current
     const v = videoRef.current
-    if (!el || !v) return
+    if (!el || !v || slide.type !== 'video') return
 
     const clearFade = () => {
       if (fadeTimer.current !== null) {
@@ -160,27 +172,37 @@ export function Hero() {
       v.muted = true
       v.pause()
     }
-  }, [reduce])
+  }, [reduce, idx, slide.type])
 
-  const lines = m.hero.titleLines
+  const t = <T,>(v: { en: T; bn: T }) => (lang === 'bn' ? v.bn : v.en)
+  const lines = t(slide.lines).length ? t(slide.lines) : [...m.hero.titleLines]
   const lookMeta = featuredLook ? localizeProduct(featuredLook, lang) : null
-  const base = reduce ? 0 : 1.05 // copy waits for the loom to open
+  const base = reduce ? 0 : idx === 0 && firstRun.current ? 1.05 : 0.15 // first slide waits for the loom to open
 
   return (
     <section ref={ref} className={s.hero} aria-labelledby="hero-title" onPointerMove={onMove}>
       <motion.div className={s.media} style={reduce ? undefined : { y: imgY }}>
         <motion.div style={reduce ? undefined : { x: mx, y: my }}>
-          <video
-            ref={videoRef}
-            className={s.video}
-            src="/media/hero-bunon.mp4"
-            poster="/media/hero-poster.jpg"
-            autoPlay={!reduce}
-            loop
-            playsInline
-            preload="auto"
-            aria-hidden="true"
-          />
+          {slides.map((sl, i) => (
+            <div key={sl.id} className={s.layer} style={{ opacity: i === idx ? 1 : 0 }} aria-hidden="true">
+              {sl.type === 'video' ? (
+                i === idx ? (
+                  <video
+                    ref={videoRef}
+                    className={s.video}
+                    src={sl.src}
+                    poster={sl.poster}
+                    autoPlay={!reduce}
+                    loop
+                    playsInline
+                    preload="auto"
+                  />
+                ) : sl.poster ? <img className={s.video} src={sl.poster} alt="" /> : null
+              ) : (
+                <img className={s.video} src={sl.src} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+              )}
+            </div>
+          ))}
         </motion.div>
       </motion.div>
       <div className={s.scrim} aria-hidden />
@@ -203,10 +225,10 @@ export function Hero() {
       <ThreadLines className={s.threads} tone="ivory" density={3} />
 
       <motion.div className={`container ${s.content}`} style={reduce ? undefined : { y: copyY, opacity: copyOpacity }}>
-        <div>
+        <div key={slide.id}>
           <motion.p className={`t-label ${s.kicker}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: base }}>
             <motion.span className={s.kickerRule} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, delay: base + 0.1, ease: ease.inOut }} />
-            {m.hero.kicker}
+            {t(slide.kicker) || m.hero.kicker}
           </motion.p>
           <h1 id="hero-title" className={`t-display-xl ${s.title}`}>
             {lines.map((line, i) => (
@@ -223,11 +245,11 @@ export function Hero() {
             ))}
           </h1>
           <motion.p className={`t-body-l ${s.body}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: base + 0.6, ease: ease.silk }}>
-            {m.hero.body}
+            {t(slide.body)}
           </motion.p>
           <motion.div className={s.ctas} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: base + 0.75, ease: ease.silk }}>
-            <Button to="/shop" variant="light" arrow>{m.hero.primaryCta}</Button>
-            <Button to="/our-story" variant="outlineLight">{m.hero.secondaryCta}</Button>
+            {t(slide.cta1) ? <Button to={slide.cta1Href || '/shop'} variant="light" arrow>{t(slide.cta1)}</Button> : null}
+            {t(slide.cta2) && slide.cta2Href ? <Button to={slide.cta2Href} variant="outlineLight">{t(slide.cta2)}</Button> : null}
           </motion.div>
         </div>
 
@@ -242,6 +264,13 @@ export function Hero() {
         ) : null}
       </motion.div>
 
+      {slides.length > 1 ? (
+        <div className={s.dots} role="tablist" aria-label="Hero slides">
+          {slides.map((sl, i) => (
+            <button key={sl.id} type="button" role="tab" aria-selected={i === idx} aria-label={`${i + 1} / ${slides.length}`} className={i === idx ? `${s.dot} ${s.dotOn}` : s.dot} onClick={() => { firstRun.current = false; setIdx(i) }} />
+          ))}
+        </div>
+      ) : null}
       <span className={`t-label ${s.vertical}`}>{m.site.tagline}</span>
       <div className={s.scrollCue} aria-hidden><span className={s.cueLine} /><span className="t-label">{m.hero.scroll}</span></div>
     </section>

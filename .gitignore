@@ -23,4 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 dist-preview
+
+# Supabase keys (never commit)
 .env
+.env.*
+!.env.example
+supabase/.temp

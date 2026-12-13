@@ -1,8 +1,15 @@
-# BUNON — Premium Fashion Storefront (Frontend)
+# BUNON — Storefront + Admin Dashboard (Supabase)
+
+> **বাংলা সেটআপ গাইড: [GUIDE-BN.md](GUIDE-BN.md)** — Supabase, লোকাল রান, GitHub ও Vercel ধাপে ধাপে।
+
+- `/` storefront (React + Vite) · `/admin/` admin dashboard (login with Supabase Auth)
+- Content, products, offers, popup and orders live in Supabase (`supabase/supabase.sql`).
+- Without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in `.env`, both run on bundled demo data.
+
 
 React + Vite + TypeScript storefront for **BUNON (বুনন)**: premium men's Panjabi from Bangladesh. *Woven with Intention.*
 
-> **Frontend-only demo.** There is no backend, database, authentication, payment or courier integration. The cart and wishlist persist in `localStorage`. All product data is demo data.
+> Cash on delivery only (no payment gateway yet). Orders are written through the `place_order()` database function, which re-prices the bag server-side.
 
 ## Getting started
 

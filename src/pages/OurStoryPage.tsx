@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useLanguage } from '../context/LanguageContext'
 import { images } from '../data/images'
+import { story } from '../data/live'
 import { Img } from '../components/common/Img'
 import { Button } from '../components/common/Button'
 import { ImageReveal, Reveal, RevealGroup, RevealItem } from '../components/animations/Reveal'
@@ -24,7 +25,7 @@ export default function OurStoryPage() {
     <>
       <section ref={ref} className={s.hero}>
         <motion.div className={s.heroMedia} style={reduce ? undefined : { y }}>
-          <Img image={images.heroPortrait} fill priority sizes="100vw" />
+          <Img image={story.heroImage ? { src: story.heroImage, alt: 'BUNON — our story' } : images.heroPortrait} fill priority sizes="100vw" />
         </motion.div>
         <div className={s.heroShade} aria-hidden />
         <div className={`container ${s.heroContent}`}>
@@ -48,7 +49,7 @@ export default function OurStoryPage() {
         {m.ourStory.chapters.map((c, i) => (
           <div key={i} className={s.chapter}>
             <ImageReveal className={s.chapterMedia} delay={0.05}>
-              <Img image={[images.storyA, images.everydayCotton, images.craftDetail][i]} fill sizes="(min-width: 1024px) 45vw, 100vw" />
+              <Img image={story.chapterImages[i] ? { src: story.chapterImages[i], alt: c.title } : [images.storyA, images.everydayCotton, images.craftDetail][i % 3]} fill sizes="(min-width: 1024px) 45vw, 100vw" />
             </ImageReveal>
             <Reveal className={s.chapterText}>
               <span className={s.num}>{lang === 'bn' ? `০${formatNumber(i + 1, lang)}` : String(i + 1).padStart(2, '0')}</span>

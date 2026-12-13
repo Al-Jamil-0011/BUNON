@@ -268,6 +268,11 @@ export default function ProductPage() {
               <SizeTable lang={lang} headers={m.product.sizeTableHeaders} />
               <p style={{ marginTop: 12 }}>{m.product.demoMeasurementsNote}</p>
             </AccordionItem>
+            {(product.faq ?? []).map((f, i) => {
+              const q = lang === 'bn' ? f.q_bn || f.q_en : f.q_en || f.q_bn
+              const ans = lang === 'bn' ? f.a_bn || f.a_en : f.a_en || f.a_bn
+              return q ? <AccordionItem key={`faq-${i}`} title={q}><p>{ans}</p></AccordionItem> : null
+            })}
           </div>
         </motion.div>
       </div>

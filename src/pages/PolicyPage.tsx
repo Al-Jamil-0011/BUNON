@@ -23,7 +23,7 @@ export default function PolicyPage({ policy }: { policy: keyof typeof policies }
           {p.sections.map((sec, si) => <a key={si} href={`#sec-${si}`}>{sec.heading}</a>)}
         </nav>
         <div className={s.body}>
-          <p className={s.notice}>{m.policies.draftNotice}</p>
+          {m.policies.draftNotice ? <p className={s.notice}>{m.policies.draftNotice}</p> : null}
           {p.sections.map((sec, si) => (
             <Reveal key={si} className={s.section}>
               <section id={`sec-${si}`}>

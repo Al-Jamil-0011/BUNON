@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useLanguage } from '../../context/LanguageContext'
 import { images } from '../../data/images'
+import { campaignHref } from '../../data/live'
 import { Img } from '../../components/common/Img'
 import { Button } from '../../components/common/Button'
 import { Reveal } from '../../components/animations/Reveal'
@@ -31,7 +32,7 @@ export function Campaign() {
         </Reveal>
         <Reveal className={s.row} delay={0.2}>
           <p className={`t-body-l ${s.body}`}>{m.home.campaignBody}</p>
-          <Button to="/collections/festive" variant="secondary" arrow>{m.home.campaignCta}</Button>
+          <Button to={campaignHref.value} variant="secondary" arrow>{m.home.campaignCta}</Button>
         </Reveal>
       </div>
     </motion.section>

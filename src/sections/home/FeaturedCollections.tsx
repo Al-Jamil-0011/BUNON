@@ -26,7 +26,7 @@ export function FeaturedCollections() {
           <Button to="/collections" variant="secondary" arrow>{m.home.collectionsCta}</Button>
         </Reveal>
         <div className={s.tiles}>
-          {collections.map((c, i) => {
+          {collections.filter((c) => c.showHome !== false).map((c, i) => {
             const loc = localizeCollection(c, lang)
             const idx = lang === 'bn' ? `০${formatNumber(i + 1, lang)}` : String(i + 1).padStart(2, '0')
             return (

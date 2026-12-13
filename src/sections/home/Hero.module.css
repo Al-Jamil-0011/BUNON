@@ -398,3 +398,34 @@
     background: linear-gradient(0deg, rgb(12 20 17 / 0.8) 0%, rgb(12 20 17 / 0.35) 55%, rgb(12 20 17 / 0.05) 80%);
   }
 }
+/* ---- dashboard-driven slider ---- */
+.layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dots {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--space-5);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 22px;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: rgb(246 243 237 / 0.38);
+  cursor: pointer;
+  transition: width 0.4s ease, background 0.4s ease;
+}
+
+.dotOn {
+  width: 42px;
+  background: rgb(246 243 237 / 0.95);
+}

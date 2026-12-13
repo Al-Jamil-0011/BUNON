@@ -11,7 +11,7 @@ import { policies as sitePolicies, faqs as siteFaqs } from '../src/data/content'
 import { messages } from '../src/i18n/messages'
 import { localizeProduct, bnPolicies, bnFaqs } from '../src/i18n/catalog'
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL
+const URL_ = String(import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '')
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const configured = Boolean(URL_ && KEY && !String(URL_).includes('YOUR-PROJECT'))
 
